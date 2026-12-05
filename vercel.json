@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/internal/cron/check-evolution-health",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/internal/cron/send-advance-reminders",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/internal/cron/expire-asaas-pending-checkouts",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/internal/cron/apply-subscription-maintenance",
+      "schedule": "0 */2 * * *"
+    }
+  ]
+}

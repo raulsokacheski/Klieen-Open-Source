@@ -1,0 +1,14 @@
+# graphify-out não é necessário no runtime/deploy
+graphify-out/
+.cursor
+**/*.log
+
+# Artefatos locais (Coolify clona do git; estes não devem ir no contexto se existirem)
+node_modules
+.next
+.git
+
+# Segredos e runtime em disco — nunca no contexto de build
+.env
+.env.*
+data/

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>KLIEEN Dev</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand: #005061;
+      --brand-soft: #e6f3f5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.5rem; text-align: center;
+    }
+    #intro {
+      position: fixed; inset: 0; z-index: 20;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #intro[hidden] { display: none !important; }
+    #introMark {
+      position: absolute;
+      width: min(42vw, 168px);
+      height: auto;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 1;
+    }
+    #intro.playing #introMark { opacity: 0; }
+    #intro video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      background: transparent;
+      opacity: 0;
+      z-index: 2;
+    }
+    #intro.playing video { opacity: 1; }
+    .badge {
+      position: fixed; top: env(safe-area-inset-top, 12px); right: 12px; z-index: 10;
+      font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--brand);
+      background: var(--brand-soft); padding: 4px 8px; border-radius: 6px;
+    }
+    h1 {
+      font-size: 1.65rem; margin: 0 0 .5rem; letter-spacing: -0.02em;
+      color: var(--brand); font-weight: 800;
+    }
+    p { color: var(--muted); font-size: .9rem; margin: 0 0 1.25rem; max-width: 20rem; line-height: 1.45; }
+    .btns { display: flex; flex-direction: column; gap: .75rem; width: min(100%, 280px); }
+    button {
+      min-height: 48px; border: 0; border-radius: 14px; font-weight: 700; font-size: .95rem;
+      cursor: pointer; padding: .75rem 1rem;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .primary {
+      background: var(--brand); color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 80, 97, 0.18);
+    }
+    .ghost {
+      background: #fff; color: var(--brand);
+      border: 1px solid var(--line);
+    }
+    #picker { display: none; flex-direction: column; align-items: center; }
+    #picker.open { display: flex; }
+    .local-panel {
+      width: min(100%, 280px);
+      margin-top: .25rem;
+      padding: .85rem .9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8fafc;
+      text-align: left;
+    }
+    .local-label {
+      margin: 0 0 .65rem;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+    .local-row {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      margin-bottom: .65rem;
+    }
+    .local-row input {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .5rem .65rem;
+      font-size: 16px;
+      color: var(--ink);
+      background: #fff;
+    }
+    #localIp { flex: 1; min-width: 0; }
+    #localPort { width: 4.5rem; text-align: center; }
+    .local-sep { color: var(--muted); font-weight: 700; }
+    .local-panel button { width: 100%; }
+    .local-panel button + button { margin-top: .5rem; }
+    #status { font-size: .75rem; color: var(--muted); margin-top: 1rem; max-width: 20rem; word-break: break-all; }
+    #bootMsg { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="intro" aria-hidden="true">
+    <img id="introMark" src="./logo.png" alt="KLIEEN" width="168" height="168" decoding="async" />
+    <video id="introVideo" src="./intro.mp4" muted playsinline preload="auto"></video>
+  </div>
+  <div class="badge">DEV</div>
+  <div id="boot">
+    <h1>KLIEEN</h1>
+    <p id="bootMsg">Abrindo…</p>
+  </div>
+  
+  <div id="status"></div>
+  <script>
+    window.__KLIEEN_ENV__ = {"flavor":"dev","defaultUrl":"https://dev.agenda.exemplo.com","altUrl":null,"allowEnvPicker":false,"badge":"DEV","preferenceKey":"klieen_env_url","localIpPrefKey":"klieen_local_ip","localPortPrefKey":"klieen_local_port","suggestedLocalIp":"192.168.0.10","localEmulatorUrl":"http://10.0.2.2:3000","defaultLocalPort":3000,"hasIntroVideo":true,"logoFile":"logo.png","logoHoldMs":1800};
+  </script>
+  <script src="./bootstrap.js"></script>
+</body>
+</html>

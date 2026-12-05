@@ -1,0 +1,141 @@
+# Envia um resumo dos commits do push para o n8n (changelog).
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   N8N_CHANGELOG_WEBHOOK          - URL do webhook (obrigatorio para enviar)
+#
+# Autenticacao por cabecalho (opcional; use um dos modos):
+#   N8N_CHANGELOG_WEBHOOK_BEARER   - token; envia Authorization: Bearer <token>
+#   ou par nome + valor:
+#   N8N_CHANGELOG_WEBHOOK_HEADER_NAME   - ex.: X-Webhook-Secret, Authorization
+#   N8N_CHANGELOG_WEBHOOK_HEADER_VALUE  - valor exato do cabecalho (ex.: "Bearer xxx" se NAME=Authorization)
+
+name: Changelog webhook
+
+on:
+  push:
+    branches: ["**"]
+
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Enviar changelog para n8n
+        uses: actions/github-script@v7
+        env:
+          WEBHOOK_URL: ${{ secrets.N8N_CHANGELOG_WEBHOOK }}
+          WEBHOOK_BEARER: ${{ secrets.N8N_CHANGELOG_WEBHOOK_BEARER }}
+          WEBHOOK_HEADER_NAME: ${{ secrets.N8N_CHANGELOG_WEBHOOK_HEADER_NAME }}
+          WEBHOOK_HEADER_VALUE: ${{ secrets.N8N_CHANGELOG_WEBHOOK_HEADER_VALUE }}
+        with:
+          script: |
+            const url = process.env.WEBHOOK_URL;
+            if (!url || url.length < 10) {
+              core.warning("Defina o secret N8N_CHANGELOG_WEBHOOK no repositorio para ativar o envio.");
+              return;
+            }
+
+            const headers = {
+              "Content-Type": "application/json",
+              "User-Agent": "agenda-app-changelog-webhook",
+            };
+
+            const bearer = (process.env.WEBHOOK_BEARER || "").trim();
+            if (bearer) {
+              headers["Authorization"] = bearer.startsWith("Bearer ") ? bearer : `Bearer ${bearer}`;
+            }
+
+            const hName = (process.env.WEBHOOK_HEADER_NAME || "").trim();
+            const hVal = process.env.WEBHOOK_HEADER_VALUE;
+            if (hName && hVal != null && String(hVal).length > 0) {
+              headers[hName] = String(hVal);
+            }
+
+            const p = context.payload;
+            const firstLine = (msg) => (msg || "").split("\n")[0].trim();
+
+            const commits = (p.commits || []).map((c) => ({
+              sha: c.id,
+              message: (c.message || "").trim(),
+              author: c.author?.name || c.author?.username,
+              email: c.author?.email,
+              url: c.url,
+              timestamp: c.timestamp,
+              files_added: c.added || [],
+              files_removed: c.removed || [],
+              files_modified: c.modified || [],
+            }));
+
+            const cap = (arr, n) => (Array.isArray(arr) ? arr.slice(0, n) : []);
+            const uniqMerge = (lists, n) => {
+              const s = new Set();
+              for (const list of lists) {
+                for (const f of list || []) s.add(f);
+                if (s.size >= n) break;
+              }
+              return [...s].slice(0, n);
+            };
+            const allAdded = uniqMerge(
+              commits.map((c) => c.files_added),
+              120,
+            );
+            const allModified = uniqMerge(
+              commits.map((c) => c.files_modified),
+              120,
+            );
+            const allRemoved = uniqMerge(
+              commits.map((c) => c.files_removed),
+              120,
+            );
+
+            const payload = {
+              source: "github-actions",
+              event: "push",
+              repository: `${context.repo.owner}/${context.repo.repo}`,
+              repo_url: `https://github.com/${context.repo.owner}/${context.repo.repo}`,
+              branch: context.ref.replace("refs/heads/", ""),
+              ref: context.ref,
+              pusher: p.pusher?.name,
+              compare_url: p.compare || null,
+              commits_count: commits.length,
+              commits,
+              head_commit: p.head_commit
+                ? {
+                    sha: p.head_commit.id,
+                    message: (p.head_commit.message || "").trim(),
+                    url: p.head_commit.url,
+                  }
+                : null,
+              changelog_text: commits
+                .map((c) => `- ${firstLine(c.message)} (${c.sha.slice(0, 7)})`)
+                .join("\n"),
+              changelog_text_full: commits
+                .map(
+                  (c) =>
+                    `--- ${c.sha.slice(0, 7)} - ${c.author || "?"} ---\n${c.message}`,
+                )
+                .join("\n\n"),
+              files_summary: {
+                added: cap(allAdded, 80),
+                modified: cap(allModified, 80),
+                removed: cap(allRemoved, 80),
+                note: "Ate 80 ficheiros por tipo; diff completo em compare_url.",
+              },
+            };
+
+            const res = await fetch(url, {
+              method: "POST",
+              headers,
+              body: JSON.stringify(payload),
+            });
+
+            if (!res.ok) {
+              const text = await res.text();
+              throw new Error(`Webhook respondeu ${res.status}: ${text.slice(0, 500)}`);
+            }
+
+            core.info(`Changelog enviado (${payload.commits_count} commit(s)). Status ${res.status}.`);

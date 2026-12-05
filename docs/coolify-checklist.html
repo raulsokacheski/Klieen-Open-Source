@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checklist Coolify — Klieen (instância)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-ink: #9a3412;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-ink: #991b1b;
+      --code-bg: #f1f5f9;
+      --check: #0d9488;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 0% 0%, #e2e8f0 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #d1fae5 0%, transparent 45%),
+        var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    header {
+      margin-bottom: 1.25rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 4vw, 1.75rem);
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .lede {
+      margin: 0 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .doc-link:hover { border-bottom-color: var(--accent); }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .callout strong { color: var(--ink); }
+    .callout code,
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+    .callout .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      margin-top: 0.45rem;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #115e59;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 1rem 0 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-label {
+      flex: 1 1 auto;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-width: 8rem;
+    }
+    .progress-label b { color: var(--ink); }
+
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--shadow);
+    }
+    button:hover { background: var(--code-bg); }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #0d9488; }
+    button.danger {
+      color: var(--danger-ink);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    nav.toc h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+      font-weight: 600;
+    }
+    nav.toc ol {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.88rem;
+    }
+    nav.toc a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    nav.toc a:hover { color: var(--accent); }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1rem 0.65rem;
+      margin-bottom: 0.9rem;
+      box-shadow: var(--shadow);
+    }
+    section.dont {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+    section h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.01em;
+    }
+    section .hint {
+      margin: 0 0 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    section.dont .hint { color: var(--danger-ink); }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1.35rem 1fr;
+      gap: 0.55rem 0.7rem;
+      align-items: start;
+      padding: 0.55rem 0.35rem;
+      border-top: 1px solid var(--border);
+      margin: 0 -0.35rem;
+    }
+    section.dont .item { border-top-color: #fecaca; }
+
+    .item input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: 0.15rem 0 0;
+      accent-color: var(--check);
+      cursor: pointer;
+    }
+    .item label {
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .item.done label {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: #94a3b8;
+    }
+    .item .note {
+      grid-column: 2;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: -0.25rem;
+    }
+    .item .note code { font-size: 0.92em; }
+
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 0.25rem 0 0.75rem;
+    }
+    .env-table th,
+    .env-table td {
+      text-align: left;
+      padding: 0.45rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .env-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .env-table code {
+      white-space: nowrap;
+    }
+
+    .warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.85rem;
+      margin: 0.5rem 0 0.85rem;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .toolbar { gap: 0.4rem; }
+      button { flex: 1 1 auto; text-align: center; }
+      .progress-label { flex: 1 1 100%; order: -1; }
+    }
+
+    @media print {
+      .toolbar { position: static; }
+      button { display: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Klieen · instância self-hosted</p>
+      <h1>Checklist Coolify</h1>
+      <p class="lede">
+        Passo a passo para subir e configurar o recurso de instância no Coolify.
+        Estado dos checks fica no navegador (<code>localStorage</code>) — sobrevive a reload.
+      </p>
+      <a class="doc-link" href="coolify-cutover.md">→ Documento operacional: coolify-cutover.md</a>
+    </header>
+
+    <div class="callout">
+      <strong>Âncoras deste instância</strong>
+      <div class="row">
+        <span class="pill">branch <code>master</code></span>
+        <span class="pill">compose <code>/docker-compose.coolify.yml</code></span>
+        <span class="pill">serviços <code>app</code> + <code>klieen-db</code></span>
+        <span class="pill">volumes <code>pgdata</code> + <code>klieen_data</code></span>
+      </div>
+      <p style="margin:0.65rem 0 0;font-size:0.85rem;color:var(--muted)">
+        Base: <code>5987567</code> (magic vars Coolify — senhas, URL, hashes).
+        Valores/secrets <strong>nunca</strong> neste arquivo — só nomes e propósito.
+      </p>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Progresso">
+      <span class="progress-label" id="progressLabel">Progresso: <b>0</b> / 0</span>
+      <button type="button" class="primary" id="btnMarkAll">Marcar tudo</button>
+      <button type="button" class="danger" id="btnClear">Limpar progresso</button>
+    </div>
+
+    <nav class="toc" aria-label="Seções">
+      <h2>Seções</h2>
+      <ol>
+        <li><a href="#s1">Antes / Git</a></li>
+        <li><a href="#s2">Criar recurso Coolify</a></li>
+        <li><a href="#s3">Env magic vars</a></li>
+        <li><a href="#s4">Env opcionais</a></li>
+        <li><a href="#s5">Domínio e porta</a></li>
+        <li><a href="#s6">Volumes / persistência</a></li>
+        <li><a href="#s7">Deploy e logs</a></li>
+        <li><a href="#s8">Smoke pós-deploy</a></li>
+        <li><a href="#s9">NÃO fazer</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1 -->
+    <section id="s1">
+      <h2>1) Antes / Git</h2>
+      <p class="hint">Confirme o que o Coolify vai clonar antes de criar o recurso.</p>
+      <div class="item">
+        <input type="checkbox" id="c1-1" data-key="c1-1" />
+        <label for="c1-1">Repositório no GitHub é <code>este repositório</code> (este git de instância)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c1-2" data-key="c1-2" />
+        <label for="c1-2">Branch a usar no Coolify: <strong>master</strong></label>
+        <p class="note">Compose com magic vars está em <code>5987567</code> nesta branch. Não use Compose Empty com YAML colado.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c1-3" data-key="c1-3" />
+        <label for="c1-3"><code>docker-compose.coolify.yml</code> está na raiz do repo na branch <code>master</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c1-4" data-key="c1-4" />
+        <label for="c1-4">RAM livre na VPS: Postgres ~1&nbsp;GB + pico de build Next ~3&nbsp;GB</label>
+        <p class="note">Não tirar serviços de produção para “abrir espaço”.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c1-5" data-key="c1-5" />
+        <label for="c1-5">Recurso de produção <code>klieen</code> (Dockerfile + domínio real) permanece intocado</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c1-6" data-key="c1-6" />
+        <label for="c1-6">Nenhum <code>.env</code> / segredo no git; valores só no painel Coolify</label>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="s2">
+      <h2>2) Criar recurso Coolify</h2>
+      <p class="hint">Recurso <strong>novo</strong>. Pack Docker Compose — um Deploy sobe <code>app</code> + <code>klieen-db</code>.</p>
+      <div class="item">
+        <input type="checkbox" id="c2-1" data-key="c2-1" />
+        <label for="c2-1">+ New → fonte = git <code>este repositório</code> (Git App ou deploy key)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-2" data-key="c2-2" />
+        <label for="c2-2">Build Pack: <strong>Docker Compose</strong> (não Dockerfile sozinho; não Empty)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-3" data-key="c2-3" />
+        <label for="c2-3">Branch: <strong>master</strong></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-4" data-key="c2-4" />
+        <label for="c2-4">Base Directory: <code>/</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-5" data-key="c2-5" />
+        <label for="c2-5">Docker Compose Location: <strong><code>/docker-compose.coolify.yml</code></strong></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-6" data-key="c2-6" />
+        <label for="c2-6">Em Docker Compose Content aparecem serviços <code>app</code> e <code>klieen-db</code></label>
+        <p class="note">Se vier um serviço só, o caminho do compose está errado.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-7" data-key="c2-7" />
+        <label for="c2-7"><strong>Raw Compose Deployment</strong> desligado</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-8" data-key="c2-8" />
+        <label for="c2-8"><strong>Connect To Predefined Network</strong> desligado</label>
+        <p class="note">Next fala com o banco pelo nome <code>klieen-db</code> na rede deste recurso.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-9" data-key="c2-9" />
+        <label for="c2-9">Custom Build Command e <strong>Custom Start Command</strong> vazios</label>
+        <p class="note">Start customizado substitui o entrypoint → role <code>klieen_app</code> não nasce.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c2-10" data-key="c2-10" />
+        <label for="c2-10"><strong>Inject Build Args</strong> ligado</label>
+        <p class="note">Para <code>NEXT_PUBLIC_*</code> e demais <code>ARG</code> do Dockerfile.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="s3">
+      <h2>3) Env magic vars (Coolify preenche)</h2>
+      <p class="hint">Ao Save do compose, o Coolify gera senhas/hashes/URL (padrão Chatwoot). Persistem nos Deploys; você pode sobrescrever no painel depois.</p>
+      <div class="warn">
+        Nunca cole senhas, keys ou URLs com credenciais neste checklist nem no git. Não use <code>SUPABASE_*</code>.
+      </div>
+      <table class="env-table">
+        <thead>
+          <tr><th>Nome</th><th>Para que serve</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>SERVICE_PASSWORD_64_OWNER</code> / <code>_APP</code></td>
+            <td>Senhas Postgres (Coolify gera). Compose monta <code>DATABASE_*</code>.</td>
+          </tr>
+          <tr>
+            <td><code>SERVICE_FQDN_APP_3000</code> + <code>SERVICE_URL_APP</code></td>
+            <td>Domínio Traefik → <code>NEXT_PUBLIC_APP_URL</code> / <code>SITE_URL</code>. Defina domínio no <code>app</code> <strong>antes</strong> do 1º build.</td>
+          </tr>
+          <tr>
+            <td><code>SERVICE_HEX_32_PROFILE</code></td>
+            <td>Vira <code>PROFILE_ENCRYPTION_KEY</code> (64 hex). Pode trocar depois pela chave de prod se restaurar dado cifrado.</td>
+          </tr>
+          <tr>
+            <td><code>SERVICE_PASSWORD_64_SESSION</code> / <code>_CRON</code></td>
+            <td>Viram <code>SESSION_SECRET</code> e <code>CRON_SECRET</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="hint" style="margin-top:0">Opcionais no compose (<code>${VAR:-}</code>): Asaas, Evolution, n8n, Chatwoot, Firebase, <code>ADMIN_SENHA_EXTRA</code> — deixar vazias no 1º Deploy.</p>
+      <div class="item">
+        <input type="checkbox" id="c3-1" data-key="c3-1" />
+        <label for="c3-1">Environment Variables: senhas Postgres preenchidas pelo Coolify</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c3-2" data-key="c3-2" />
+        <label for="c3-2">Domínio no <code>app</code> (<code>https://…:3000</code>) → <code>SERVICE_URL_APP</code> / <code>NEXT_PUBLIC_*</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c3-3" data-key="c3-3" />
+        <label for="c3-3"><code>PROFILE_ENCRYPTION_KEY</code> / <code>SESSION_SECRET</code> / <code>CRON_SECRET</code> gerados (não mudam a cada Deploy)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c3-4" data-key="c3-4" />
+        <label for="c3-4">Opcionais (Asaas/Evolution/etc.) vazios no 1º instância</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c3-5" data-key="c3-5" />
+        <label for="c3-5"><strong>Inject Build Args</strong> ligado (NEXT_PUBLIC no build)</label>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="s4">
+      <h2>4) Env opcionais</h2>
+      <p class="hint"><code>SESSION_SECRET</code> e <code>CRON_SECRET</code> já vêm da §3 (magic). Abaixo só o que fica vazio até testar de propósito.</p>
+      <table class="env-table">
+        <thead>
+          <tr><th>Nome</th><th>Para que serve</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ADMIN_SENHA_EXTRA</code></td>
+            <td>Gate extra de admin — preencher só se o instância precisar.</td>
+          </tr>
+          <tr>
+            <td><code>ASAAS_*</code> / <code>EVOLUTION_*</code> / n8n / Chatwoot / Firebase</td>
+            <td>Já no compose vazias — <strong>não</strong> colar prod no 1º instância.</td>
+          </tr>
+          <tr>
+            <td><code>REDIS_URL</code> / <code>SUPABASE_*</code></td>
+            <td><strong>Não</strong> definir neste instância.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="item">
+        <input type="checkbox" id="c4-1" data-key="c4-1" />
+        <label for="c4-1">Asaas / Evolution / SMTP / n8n / Firebase <strong>vazios</strong> neste instância</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c4-2" data-key="c4-2" />
+        <label for="c4-2">Chatwoot tokens omitidos (ou só se for testar widget)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c4-3" data-key="c4-3" />
+        <label for="c4-3"><code>REDIS_URL</code> <strong>não</strong> definida</label>
+        <p class="note">Rate limit do app funciona sem Redis.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c4-4" data-key="c4-4" />
+        <label for="c4-4"><code>SUPABASE_*</code> Cloud <strong>não</strong> definidas</label>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="s5">
+      <h2>5) Domínio e porta</h2>
+      <p class="hint">Proxy (Traefik) só no serviço <code>app</code>. Porta do container: <strong>3000</strong>.</p>
+      <div class="item">
+        <input type="checkbox" id="c5-1" data-key="c5-1" />
+        <label for="c5-1">Domínio configurado <strong>somente</strong> no serviço <code>app</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c5-2" data-key="c5-2" />
+        <label for="c5-2">Domínio termina em <code>:3000</code> (porta interna do Next)</label>
+        <p class="note">Ex.: <code>https://app.seudominio.com:3000</code> — por fora continua 443.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c5-3" data-key="c5-3" />
+        <label for="c5-3">Serviço <code>klieen-db</code> sem domínio e sem porta pública</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c5-4" data-key="c5-4" />
+        <label for="c5-4">Use um domínio seu. Não aponte a instância para um site que você não controla.</label>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="s6">
+      <h2>6) Volumes / persistência</h2>
+      <p class="hint">Volumes nomeados (padrão volumes-do-compose): Postgres e arquivos sobrevivem a recreate.</p>
+      <table class="env-table">
+        <thead>
+          <tr><th>Volume</th><th>Montagem</th><th>Conteúdo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>pgdata</code></td>
+            <td><code>/var/lib/postgresql/data</code> em <code>klieen-db</code></td>
+            <td>Postgres 17</td>
+          </tr>
+          <tr>
+            <td><code>klieen_data</code></td>
+            <td><code>/app/data</code> em <code>app</code> (<code>KLIEEN_DATA_DIR</code>)</td>
+            <td>business-assets, patient-records, support-attachments</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="item">
+        <input type="checkbox" id="c6-1" data-key="c6-1" />
+        <label for="c6-1">Volumes <code>pgdata</code> + <code>klieen_data</code> existem após o 1º Deploy</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c6-2" data-key="c6-2" />
+        <label for="c6-2"><code>KLIEEN_DATA_DIR=/app/data</code> presente no serviço <code>app</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c6-3" data-key="c6-3" />
+        <label for="c6-3">Runtime como usuário <code>node</code> (não root); ownership do volume ok se houver EACCES</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c6-4" data-key="c6-4" />
+        <label for="c6-4">Consciente: <strong>não</strong> rodar <code>docker volume rm</code> em <code>pgdata</code> / <code>klieen_data</code> sem confirmação</label>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="s7">
+      <h2>7) Deploy e logs</h2>
+      <p class="hint">Um clique de Deploy builda <code>app</code> e sobe <code>klieen-db</code> juntos.</p>
+      <div class="item">
+        <input type="checkbox" id="c7-1" data-key="c7-1" />
+        <label for="c7-1">Clicou <strong>Deploy</strong> uma vez (não dois deploys separados)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-2" data-key="c7-2" />
+        <label for="c7-2"><code>klieen-db</code> healthy (<code>pg_isready</code>)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-3" data-key="c7-3" />
+        <label for="c7-3"><code>app</code> rodou <code>docker-entrypoint.sh</code> → <code>bootstrap-db.mjs</code> → <code>npm run start</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-4" data-key="c7-4" />
+        <label for="c7-4">Log 1ª vez: <code>bootstrap-db: role klieen_app pronto, schema N novo(s) de M</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-5" data-key="c7-5" />
+        <label for="c7-5">Boots seguintes: <code>schema 0 novo(s) de M</code> (idempotente)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-6" data-key="c7-6" />
+        <label for="c7-6">Healthcheck HTTP do <code>app</code> em <code>:3000</code> passou (start_period folgado p/ migrations)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c7-7" data-key="c7-7" />
+        <label for="c7-7">Custom Start Command continua vazio após o Deploy</label>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="s8">
+      <h2>8) Smoke pós-deploy</h2>
+      <p class="hint">Banco nasce vazio. Validar o caminho feliz no host do instância.</p>
+      <div class="item">
+        <input type="checkbox" id="c8-1" data-key="c8-1" />
+        <label for="c8-1">Abrir o host do instância no browser (HTTPS do proxy)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c8-2" data-key="c8-2" />
+        <label for="c8-2"><strong>Login</strong> / cadastro funciona contra este Postgres</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c8-3" data-key="c8-3" />
+        <label for="c8-3"><strong>Upload</strong> em business-assets grava e volta em <code>/api/media/…</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c8-4" data-key="c8-4" />
+        <label for="c8-4">Agenda / pedido básico ok (smoke mínimo)</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c8-5" data-key="c8-5" />
+        <label for="c8-5">Após <strong>recreate</strong> do container <code>app</code>, mídia antiga ainda acessível</label>
+        <p class="note">Confirma persistência do volume <code>klieen_data</code>.</p>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c8-6" data-key="c8-6" />
+        <label for="c8-6">(Opcional) Roles: <code>klieen_app</code> sem superuser e sem BYPASSRLS</label>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="s9" class="dont">
+      <h2>9) NÃO fazer</h2>
+      <p class="hint">Marque quando tiver <em>confirmado</em> que não vai fazer / já evitou.</p>
+      <div class="item">
+        <input type="checkbox" id="c9-1" data-key="c9-1" />
+        <label for="c9-1">Não ligar SMTP / Asaas / WhatsApp (Evolution) <strong>reais</strong> neste instância ainda</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-2" data-key="c9-2" />
+        <label for="c9-2">Não definir <code>SUPABASE_*</code> apontando para <code>*.supabase.co</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-3" data-key="c9-3" />
+        <label for="c9-3">Não preencher Custom Start / Custom Build Command</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-4" data-key="c9-4" />
+        <label for="c9-4">Não usar Compose Empty (YAML colado) — fonte = git <code>master</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-5" data-key="c9-5" />
+        <label for="c9-5">Não publicar domínio/porta em <code>klieen-db</code></label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-6" data-key="c9-6" />
+        <label for="c9-6">Não commitar <code>.env</code> nem colar segredos no git</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-7" data-key="c9-7" />
+        <label for="c9-7">Não apontar <code>NEXT_PUBLIC_*</code> do instância para o domínio de produção</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-8" data-key="c9-8" />
+        <label for="c9-8">Não apagar volumes <code>pgdata</code> / <code>klieen_data</code> sem confirmação explícita</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-9" data-key="c9-9" />
+        <label for="c9-9">Não copiar dados do <code>sua-instancia</code> sem pedido explícito</label>
+      </div>
+      <div class="item">
+        <input type="checkbox" id="c9-10" data-key="c9-10" />
+        <label for="c9-10">Não definir <code>REDIS_URL</code> neste instância</label>
+      </div>
+    </section>
+
+    <footer>
+      Offline · estado em <code>localStorage</code> chave <code>klieen-coolify-checklist-v2</code> ·
+      sem CDN · sem secrets
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "klieen-coolify-checklist-v2";
+      var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-key]"));
+      var labelEl = document.getElementById("progressLabel");
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function save(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* private mode / quota */ }
+      }
+
+      function applyDoneClass(input) {
+        var item = input.closest(".item");
+        if (item) item.classList.toggle("done", input.checked);
+      }
+
+      function updateProgress() {
+        var total = boxes.length;
+        var done = boxes.filter(function (b) { return b.checked; }).length;
+        labelEl.innerHTML = "Progresso: <b>" + done + "</b> / " + total;
+      }
+
+      function persistFromDom() {
+        var state = {};
+        boxes.forEach(function (b) {
+          state[b.getAttribute("data-key")] = !!b.checked;
+          applyDoneClass(b);
+        });
+        save(state);
+        updateProgress();
+      }
+
+      function restore() {
+        var state = load();
+        boxes.forEach(function (b) {
+          var k = b.getAttribute("data-key");
+          b.checked = !!state[k];
+          applyDoneClass(b);
+        });
+        updateProgress();
+      }
+
+      boxes.forEach(function (b) {
+        b.addEventListener("change", persistFromDom);
+      });
+
+      document.getElementById("btnMarkAll").addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = true; });
+        persistFromDom();
+      });
+
+      document.getElementById("btnClear").addEventListener("click", function () {
+        if (!confirm("Limpar todo o progresso deste checklist neste navegador?")) return;
+        boxes.forEach(function (b) { b.checked = false; });
+        persistFromDom();
+      });
+
+      restore();
+    })();
+  </script>
+</body>
+</html>

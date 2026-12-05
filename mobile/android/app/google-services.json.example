@@ -1,0 +1,5 @@
+# Placeholder — substitua pelo google-services.json do Firebase
+# (não versionar o arquivo real; está no .gitignore)
+#
+# Firebase Console → Project settings → Your apps → Android
+# Package: br.com.klieen.app.internal (e br.com.klieen.app para prod)

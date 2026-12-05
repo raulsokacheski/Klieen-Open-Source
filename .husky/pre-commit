@@ -1,0 +1,6 @@
+npm run update:version-for-commit
+npm run build
+git add package.json db/migrations
+if [ -e graphify-out ]; then
+  git add graphify-out
+fi

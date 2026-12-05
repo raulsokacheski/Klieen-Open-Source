@@ -1,0 +1,14 @@
+# Overlay só na máquina de desenvolvimento. Publica o Postgres em 127.0.0.1 para o `npm run dev`.
+# Uso: docker compose -f docker-compose.coolify.yml -f docker-compose.local.yml up -d klieen-db
+#
+# healthcheck, depends_on (service_healthy), restart e volumes vêm de docker-compose.coolify.yml.
+# O Coolify usa apenas docker-compose.coolify.yml (sem esta porta no host).
+# Cliente gráfico: DBeaver Community no computador, em 127.0.0.1:5432.
+
+services:
+  klieen-db:
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      # Só default local. No Coolify o painel gera SERVICE_PASSWORD_64_* (sem símbolo).
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_OWNER:-local_owner_change_me}

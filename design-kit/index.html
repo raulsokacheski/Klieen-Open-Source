@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLIEEN Design Kit — The Curated Precision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="kit-shell">
+    <aside class="kit-sidebar" aria-label="Navegação">
+      <div class="kit-nav-group">Design Kit</div>
+      <nav id="kit-nav">
+        <a class="kit-nav-link" href="#marca">Marca</a>
+        <a class="kit-nav-link" href="#cores">Cores</a>
+        <a class="kit-nav-link" href="#gradientes">Gradientes</a>
+        <a class="kit-nav-link" href="#tipografia">Tipografia</a>
+        <a class="kit-nav-link" href="#radius">Radius &amp; spacing</a>
+        <a class="kit-nav-link" href="#componentes">Componentes</a>
+        <a class="kit-nav-link" href="#landing">Landing</a>
+      </nav>
+    </aside>
+
+    <main class="kit-main">
+      <header class="kit-header" id="marca">
+        <div>
+          <div class="kit-brand-row">
+            <img class="kit-brand-icon" src="../public/brand/icon-klieen.svg" alt="" width="40" height="40" onerror="this.style.display='none'" />
+            <div>
+              <h1 class="kit-brand-name">KLIEEN</h1>
+              <p class="kit-brand-tagline">SIMPLIFIQUE. AGENDE.</p>
+            </div>
+          </div>
+          <img class="kit-brand-wordmark" src="../public/brand/logo-klieen.svg" alt="KLIEEN — SIMPLIFIQUE. AGENDE." style="margin-top:1rem" onerror="this.style.display='none'" />
+        </div>
+        <div class="kit-toolbar">
+          <input type="search" id="kit-search" class="kit-search" placeholder="Buscar token ou hex…" aria-label="Buscar tokens" />
+          <button type="button" id="theme-toggle" class="kit-btn kit-btn-icon" aria-label="Alternar tema">🌓</button>
+        </div>
+      </header>
+
+      <p class="kit-section-desc">
+        Referência local do design system <strong>The Curated Precision</strong>.
+        Clique em um swatch para copiar o hex. Use os botões para copiar CSS vars ou classes Tailwind.
+      </p>
+
+      <!-- Cores -->
+      <section class="kit-section" id="cores">
+        <h2 class="kit-section-title">Paleta de cores — App</h2>
+        <p class="kit-section-desc">Tokens Material-like de <code>globals.css</code>. Valores mudam com o tema claro/escuro.</p>
+        <div class="kit-toolbar" style="margin-bottom:1rem">
+          <button type="button" id="copy-all-light" class="kit-btn kit-btn-sm">Copiar todas (light)</button>
+          <button type="button" id="copy-all-dark" class="kit-btn kit-btn-sm">Copiar todas (dark)</button>
+        </div>
+        <div id="color-groups"></div>
+      </section>
+
+      <!-- Gradientes -->
+      <section class="kit-section" id="gradientes">
+        <h2 class="kit-section-title">Gradientes e sombras</h2>
+        <h3 class="kit-subsection-title">Gradiente primário (.gradient-primary)</h3>
+        <div class="kit-gradient-demo gradient-primary text-on-primary" id="gradient-demo">CTA gradiente</div>
+        <div class="kit-toolbar" style="margin-bottom:1.5rem">
+          <button type="button" class="kit-btn kit-btn-sm" data-copy="gradient-light">Copiar CSS (light)</button>
+          <button type="button" class="kit-btn kit-btn-sm" data-copy="gradient-dark">Copiar CSS (dark)</button>
+        </div>
+
+        <h3 class="kit-subsection-title">Sombras</h3>
+        <div id="shadow-demos"></div>
+      </section>
+
+      <!-- Tipografia -->
+      <section class="kit-section" id="tipografia">
+        <h2 class="kit-section-title">Tipografia</h2>
+        <h3 class="kit-subsection-title">App — Manrope</h3>
+        <div id="typography-app"></div>
+        <div class="kit-toolbar" style="margin:0.75rem 0 1.5rem">
+          <button type="button" class="kit-btn kit-btn-sm" data-copy="font-app">Copiar font-family (app)</button>
+          <button type="button" class="kit-btn kit-btn-sm" data-copy="font-app-url">Copiar URL Google Fonts</button>
+        </div>
+
+        <h3 class="kit-subsection-title">Landing — Inter + Cormorant Garamond</h3>
+        <div id="typography-landing"></div>
+        <div class="kit-toolbar" style="margin-top:0.75rem">
+          <button type="button" class="kit-btn kit-btn-sm" data-copy="font-landing-url">Copiar URL Google Fonts (landing)</button>
+        </div>
+      </section>
+
+      <!-- Radius -->
+      <section class="kit-section" id="radius">
+        <h2 class="kit-section-title">Radius &amp; spacing</h2>
+        <p class="kit-section-desc">Convenções Tailwind usadas no app (sem tokens formais).</p>
+        <table class="kit-table" id="radius-table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Valor</th>
+              <th>Uso</th>
+              <th>Preview</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Componentes -->
+      <section class="kit-section" id="componentes">
+        <h2 class="kit-section-title">Componentes</h2>
+        <p class="kit-section-desc">Playground com estilos equivalentes ao dashboard KLIEEN.</p>
+        <div class="kit-playground" id="component-playground"></div>
+      </section>
+
+      <!-- Landing -->
+      <section class="kit-section" id="landing">
+        <h2 class="kit-section-title">Landing pública</h2>
+        <p class="kit-section-desc">12 presets de <code>landing-palettes.ts</code>. Preview com tipografia landing.</p>
+        <div id="landing-palettes"></div>
+      </section>
+
+      <footer class="kit-footer">
+        <p><strong>KLIEEN Design Kit</strong> — uso local</p>
+        <p>Fonte de verdade: <code>src/app/globals.css</code></p>
+        <p>Abra <code>index.html</code> diretamente no navegador ou use <code>npx serve design-kit</code>.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="kit-toast" class="kit-toast" role="status" aria-live="polite"></div>
+
+  <script src="tokens.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

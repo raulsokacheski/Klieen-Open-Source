@@ -1,0 +1,169 @@
+import type { Metadata } from 'next'
+import { formatCampaignDateOptionLabel } from '@/lib/booking/selectable-booking-days'
+import type { ValidatedSchedulePrefill } from '@/lib/booking/validate-schedule-prefill'
+import { getMetadataBase } from '@/lib/site-url'
+import type { LandingLogoLayout } from '@/lib/landing-types'
+import { normalizeLogoLayout } from '@/lib/logo-layout'
+
+export type PublicScheduleShareEntity = {
+  id: string
+  name: string
+}
+
+export type PublicScheduleShareProfessional = PublicScheduleShareEntity & {
+  avatar_url: string | null
+  specialty: string | null
+}
+
+export type PublicScheduleShareLocation = PublicScheduleShareEntity & {
+  address_city: string | null
+  address_state: string | null
+}
+
+export type PublicScheduleShareContext = {
+  businessName: string
+  businessAvatarUrl: string | null
+  businessAvatarLayout: LandingLogoLayout
+  professional: PublicScheduleShareProfessional | null
+  location: PublicScheduleShareLocation | null
+  service: PublicScheduleShareEntity | null
+  preferredDate: string | null
+  lockPreferredDate: boolean
+  isCampaignLink: boolean
+}
+
+function absoluteMediaUrl(url: string | null | undefined): string | undefined {
+  if (!url?.trim()) return undefined
+  const trimmed = url.trim()
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
+  const base = getMetadataBase().origin
+  return `${base}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`
+}
+
+export function isPublicScheduleCampaignLink(
+  prefill: Pick<
+    ValidatedSchedulePrefill,
+    'professionalId' | 'locationId' | 'serviceId' | 'preferredDate'
+  >,
+): boolean {
+  return !!(
+    prefill.professionalId ||
+    prefill.locationId ||
+    prefill.serviceId ||
+    prefill.preferredDate
+  )
+}
+
+export function buildPublicScheduleShareContext(input: {
+  business: { name: string; avatar_url: string | null; avatar_layout?: string | null }
+  schedulePrefill: ValidatedSchedulePrefill
+  professionals: PublicScheduleShareProfessional[]
+  locations: PublicScheduleShareLocation[]
+  services: PublicScheduleShareEntity[]
+}): PublicScheduleShareContext {
+  const { schedulePrefill: prefill } = input
+
+  return {
+    businessName: input.business.name,
+    businessAvatarUrl: input.business.avatar_url,
+    businessAvatarLayout: normalizeLogoLayout(input.business.avatar_layout),
+    professional: prefill.professionalId
+      ? input.professionals.find((p) => p.id === prefill.professionalId) ?? null
+      : null,
+    location: prefill.locationId
+      ? input.locations.find((l) => l.id === prefill.locationId) ?? null
+      : null,
+    service: prefill.serviceId
+      ? input.services.find((s) => s.id === prefill.serviceId) ?? null
+      : null,
+    preferredDate: prefill.preferredDate ?? null,
+    lockPreferredDate: prefill.lockPreferredDate ?? false,
+    isCampaignLink: isPublicScheduleCampaignLink(prefill),
+  }
+}
+
+export function formatPublicScheduleShareDescription(ctx: PublicScheduleShareContext): string {
+  const parts: string[] = []
+
+  if (ctx.professional?.specialty) {
+    parts.push(ctx.professional.specialty)
+  }
+  if (ctx.service?.name) {
+    parts.push(ctx.service.name)
+  }
+  if (ctx.location?.name) {
+    const city =
+      ctx.location.address_city && ctx.location.address_state
+        ? `${ctx.location.address_city}/${ctx.location.address_state}`
+        : ctx.location.address_city ?? ctx.location.address_state ?? null
+    parts.push(city ? `${ctx.location.name} · ${city}` : ctx.location.name)
+  }
+  if (ctx.preferredDate) {
+    const dateLabel = formatCampaignDateOptionLabel(ctx.preferredDate)
+    parts.push(ctx.lockPreferredDate ? `Data fixa: ${dateLabel}` : dateLabel)
+  }
+
+  if (parts.length === 0) {
+    return `Agende online com ${ctx.businessName}. Rápido, simples e sem ligação.`
+  }
+
+  return `Agende com ${ctx.businessName}. ${parts.join(' · ')}`
+}
+
+export function formatPublicScheduleShareTitle(ctx: PublicScheduleShareContext): string {
+  if (ctx.professional?.name) {
+    return `Agendar com ${ctx.professional.name} — ${ctx.businessName}`
+  }
+  if (ctx.service?.name) {
+    return `${ctx.service.name} — ${ctx.businessName}`
+  }
+  return `Agendar horário — ${ctx.businessName}`
+}
+
+export function resolvePublicScheduleShareImage(ctx: PublicScheduleShareContext): string | undefined {
+  return (
+    absoluteMediaUrl(ctx.professional?.avatar_url) ??
+    absoluteMediaUrl(ctx.businessAvatarUrl) ??
+    undefined
+  )
+}
+
+export function buildPublicSchedulePageMetadata(
+  slug: string,
+  ctx: PublicScheduleShareContext,
+  rawSearchParams?: Record<string, string | string[] | undefined>,
+): Metadata {
+  const title = formatPublicScheduleShareTitle(ctx)
+  const description = formatPublicScheduleShareDescription(ctx)
+  const image = resolvePublicScheduleShareImage(ctx)
+
+  const qs = new URLSearchParams()
+  if (rawSearchParams) {
+    for (const [key, value] of Object.entries(rawSearchParams)) {
+      if (typeof value === 'string' && value.trim()) qs.set(key, value.trim())
+      else if (Array.isArray(value) && value[0]?.trim()) qs.set(key, value[0].trim())
+    }
+  }
+  const path = `/${slug}/schedule${qs.toString() ? `?${qs.toString()}` : ''}`
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      locale: 'pt_BR',
+      url: path,
+      siteName: 'KLIEEN',
+      title,
+      description,
+      ...(image ? { images: [{ url: image, alt: title }] } : {}),
+    },
+    twitter: {
+      card: image ? 'summary_large_image' : 'summary',
+      title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+  }
+}
+

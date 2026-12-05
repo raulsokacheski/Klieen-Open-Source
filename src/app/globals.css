@@ -1,0 +1,893 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design System: "The Curated Precision" ── */
+:root {
+  /* Primary teal palette */
+  --primary: #005061;
+  --primary-container: #18697d;
+  --primary-fixed: #b2ebff;
+  --primary-fixed-dim: #8bd1e8;
+  --on-primary: #ffffff;
+  --on-primary-container: #a0e6fe;
+  --on-primary-fixed: #001f27;
+  --inverse-primary: #8bd1e8;
+
+  /* Secondary green palette */
+  --secondary: #3f665c;
+  --secondary-container: #bee8dc;
+  --secondary-fixed: #c1ebdf;
+  --on-secondary: #ffffff;
+  --on-secondary-container: #436a60;
+
+  /* Tertiary warm palette */
+  --tertiary: #6d3d00;
+  --tertiary-container: #8f5201;
+
+  /* Surfaces — clean white/neutral */
+  --surface: #f8f9fa;
+  --surface-dim: #e0e2e5;
+  --surface-bright: #ffffff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f4f6;
+  --surface-container: #eceef1;
+  --surface-container-high: #e4e6ea;
+  --surface-container-highest: #dcdfe3;
+  --on-surface: #191c1f;
+  --on-surface-variant: #41484f;
+  --surface-tint: #13677b;
+
+  /* Outline */
+  --outline: #72787e;
+  --outline-variant: #c1c7ce;
+
+  /* Error */
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --on-error: #ffffff;
+  --on-error-container: #93000a;
+
+  /* Inverse */
+  --inverse-surface: #2e3133;
+  --inverse-on-surface: #f0f1f3;
+
+  /* Background */
+  --background: #f8f9fa;
+  --foreground: #191c1f;
+  --card: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --primary: #8bd1e8;
+  --primary-container: #005061;
+  --primary-fixed: #b2ebff;
+  --primary-fixed-dim: #8bd1e8;
+  --on-primary: #003542;
+  --on-primary-container: #a0e6fe;
+  --inverse-primary: #005061;
+
+  --secondary: #a6cfc3;
+  --secondary-container: #274e45;
+  --on-secondary: #0d372e;
+  --on-secondary-container: #bee8dc;
+
+  --tertiary: #ffb873;
+  --tertiary-container: #6a3b00;
+
+  --surface: #111316;
+  --surface-dim: #111316;
+  --surface-bright: #373a3e;
+  --surface-container-lowest: #0c0e11;
+  --surface-container-low: #191c1f;
+  --surface-container: #1d2023;
+  --surface-container-high: #282a2e;
+  --surface-container-highest: #333539;
+  --on-surface: #e0e2e7;
+  --on-surface-variant: #c0c7d0;
+  --surface-tint: #8bd1e8;
+
+  --outline: #8a9199;
+  --outline-variant: #40484f;
+
+  --error: #ffb4ab;
+  --error-container: #93000a;
+  --on-error: #690005;
+  --on-error-container: #ffdad6;
+
+  --inverse-surface: #e0e2e7;
+  --inverse-on-surface: #2d3134;
+
+  --background: #111316;
+  --foreground: #e0e2e7;
+  --card: #1d2023;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+
+  /* Primary palette */
+  --color-primary: var(--primary);
+  --color-primary-container: var(--primary-container);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-fixed-dim: var(--primary-fixed-dim);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-inverse-primary: var(--inverse-primary);
+
+  /* Secondary palette */
+  --color-secondary: var(--secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary: var(--on-secondary);
+  --color-on-secondary-container: var(--on-secondary-container);
+
+  /* Tertiary palette */
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+
+  /* Surfaces */
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-surface-tint: var(--surface-tint);
+
+  /* Outline */
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  /* Error */
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+  --color-on-error: var(--on-error);
+  --color-on-error-container: var(--on-error-container);
+
+  /* Inverse */
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+
+  /* Typography */
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Mobile inputs: prevenir auto-zoom do iOS ─────────────────────────────────
+ * iOS Safari/Chrome dão zoom automático ao focar qualquer campo com font-size
+ * < 16px. Forçamos 16px abaixo do breakpoint `sm` (640px) do Tailwind apenas
+ * nos tipos de campo que disparam esse comportamento. Acima de 640px o
+ * tamanho original definido pelas classes utilitárias é mantido.
+ * Não afeta checkbox, radio, range, color, file, image, hidden, button,
+ * submit nem reset — esses não causam zoom e mexer no font-size pode
+ * quebrar layout/ícones. */
+@media (max-width: 639.98px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="time"],
+  input:not([type]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Glass Navigation */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(24px);
+}
+
+.dark .glass-nav {
+  background: rgba(17, 19, 22, 0.8);
+}
+
+/* Dashboard topbar — solid surface aligned with main column (no marketing glass blur) */
+#dashboard-layout-shell .glass-nav {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Marketing mobile nav — CSS :target for instant open (no React hydration wait) */
+@media (max-width: 767.98px) {
+  .marketing-mobile-nav-trigger {
+    touch-action: manipulation;
+  }
+
+  .marketing-mobile-nav-root {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  body:has(#marketing-mobile-nav:target) .marketing-mobile-nav-root {
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  html:has(#marketing-mobile-nav:target) {
+    overflow: hidden;
+  }
+
+  .marketing-mobile-nav-backdrop {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: color-mix(in srgb, var(--color-inverse-surface) 50%, transparent);
+    cursor: default;
+  }
+
+  .marketing-mobile-nav-drawer {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    width: min(100%, 20rem);
+    flex-direction: column;
+    border-right: 1px solid color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
+    background: var(--color-surface-container-lowest);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease-out;
+  }
+
+  body:has(#marketing-mobile-nav:target) .marketing-mobile-nav-drawer {
+    transform: translateX(0);
+  }
+
+  /* Lighter header blur on mobile — heavy backdrop-filter stalls compositing when menu opens */
+  .glass-nav {
+    backdrop-filter: blur(12px);
+  }
+
+  #dashboard-layout-shell .glass-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (min-width: 768px) {
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar {
+    width: 5rem;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-label,
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-brand-meta,
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-public-link,
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-compact-toggle {
+    display: none !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-nav-item {
+    justify-content: center !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar .sidebar-footer-row {
+    justify-content: center !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover {
+    width: 16rem;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-label {
+    display: block !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-brand-meta {
+    display: flex !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-public-link {
+    display: block !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-compact-toggle {
+    display: inline-flex !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-nav-item {
+    justify-content: flex-start !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  #dashboard-layout-shell[data-auto-compact='true'] .dashboard-sidebar:hover .sidebar-footer-row {
+    justify-content: space-between !important;
+  }
+}
+
+/* Primary gradient for CTAs */
+.gradient-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-container));
+}
+
+/*
+ * Dark mode: o token --primary é claro e --primary-container escuro — o gradiente
+ * ficava claro→muito escuro com texto --on-primary escuro (ilegível na metade direita).
+ * Gradiente só em tons médios/escuros de teal + texto sempre claro nos botões.
+ */
+.dark .gradient-primary {
+  background: linear-gradient(135deg, #48c4df 0%, #138aa8 42%, #045a6e 100%);
+}
+
+.dark .gradient-primary.text-on-primary {
+  color: #ffffff !important;
+}
+
+.dark .gradient-primary.text-on-primary svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+/* Ambient depth shadow */
+.shadow-ambient {
+  box-shadow: 0px 4px 20px rgba(0, 80, 97, 0.06);
+}
+
+.dark .shadow-ambient {
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Themed scrollbar ─────────────────────────────────────────────────────── */
+
+/* Global default: thin, subtle, theme-aware */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline-variant) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--outline-variant);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--outline);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* fancy-scrollbar: wider, primary-tinted, with visible track */
+.fancy-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--surface-container);
+}
+
+.fancy-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.fancy-scrollbar::-webkit-scrollbar-track {
+  background: var(--surface-container);
+  border-radius: 99px;
+  margin: 4px;
+}
+
+.fancy-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--primary);
+  border-radius: 99px;
+  border: 2px solid var(--surface-container);
+  background-clip: padding-box;
+  opacity: 0.7;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.fancy-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary-container);
+  opacity: 1;
+}
+
+.fancy-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Modal «Ver perfil»: parágrafos da descrição público */
+@keyframes prof-about-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prof-about-para {
+  animation: prof-about-fade 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prof-about-para {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Documentos clínicos (preview + impressão) ── */
+html[data-paper-size='a4'] {
+  --print-page-size: A4;
+}
+
+html[data-paper-size='a5'] {
+  --print-page-size: A5;
+}
+
+#clinical-record-print-root,
+.clinical-record-print-root {
+  --clinical-pad-y: 5mm;
+  --clinical-pad-x: 7mm;
+  --clinical-font-size: 9pt;
+  --clinical-line-height: 1.2;
+  --clinical-page-min-h: 297mm;
+  --clinical-page-max-w: 210mm;
+  text-transform: uppercase;
+}
+
+#clinical-record-print-root.clinical-record-a5 {
+  --clinical-pad-y: 4mm;
+  --clinical-pad-x: 5mm;
+  --clinical-font-size: 7.5pt;
+  --clinical-page-min-h: 210mm;
+  --clinical-page-max-w: 148mm;
+}
+
+@media screen {
+  #clinical-record-print-root.clinical-record-a5 {
+    width: 100%;
+    max-width: var(--clinical-page-max-w);
+  }
+}
+
+#clinical-record-print-root .clinical-record-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--clinical-page-max-w);
+  min-height: var(--clinical-page-min-h);
+  padding: var(--clinical-pad-y) var(--clinical-pad-x);
+  font-size: var(--clinical-font-size);
+  line-height: var(--clinical-line-height);
+  box-sizing: border-box;
+}
+
+@media screen {
+  .clinical-record-preview-pages {
+    width: 100%;
+    align-items: center;
+  }
+
+  #clinical-record-print-root .clinical-record-page {
+    flex-shrink: 0;
+    height: var(--clinical-page-min-h);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgb(15 23 42 / 0.06);
+  }
+
+  #clinical-record-print-root .clinical-cell--empty {
+    min-height: 0.75rem;
+    border-style: dashed !important;
+    border-color: rgb(203 213 225 / 0.85) !important;
+    background: transparent !important;
+    color: rgb(148 163 184);
+    font-style: italic;
+  }
+
+  #clinical-record-print-root .clinical-table td.clinical-table-cell--empty {
+    border-style: dashed !important;
+    border-color: rgb(203 213 225 / 0.85) !important;
+    color: rgb(148 163 184);
+    font-style: italic;
+  }
+
+  .clinical-record-preview-shell {
+    opacity: 0.92;
+  }
+
+  #clinical-record-print-root .clinical-record-page:not(.clinical-record-page--active),
+  .clinical-record-print-root .clinical-record-page:not(.clinical-record-page--active) {
+    display: none !important;
+  }
+}
+
+@media print {
+  .document-paper-frame-viewport,
+  .document-paper-frame-slot {
+    display: contents !important;
+    overflow: visible !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .document-paper-frame-paper {
+    transform: none !important;
+    width: auto !important;
+  }
+
+  @page {
+    size: var(--print-page-size, A4);
+    margin: 0;
+  }
+
+  html {
+    -webkit-font-smoothing: auto !important;
+    -moz-osx-font-smoothing: auto !important;
+    text-rendering: geometricPrecision;
+  }
+
+  html,
+  body,
+  #prescription-print-root,
+  #declaration-print-root,
+  #receipt-print-root,
+  #clinical-record-print-root,
+  #prescription-print-root *,
+  #declaration-print-root *,
+  #receipt-print-root *,
+  #clinical-record-print-root * {
+    font-family: Arial, Helvetica, 'Segoe UI', sans-serif !important;
+  }
+
+  #clinical-record-print-root .clinical-record-page {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    font-size: 9pt !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+  }
+
+  #clinical-record-print-root .clinical-section-title {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  #clinical-record-print-root .clinical-title-row h2 {
+    font-size: 11pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  #clinical-record-print-root .clinical-label,
+  #clinical-record-print-root .clinical-subtitle {
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+  }
+
+  #clinical-record-print-root .clinical-text,
+  #clinical-record-print-root .clinical-cell,
+  #clinical-record-print-root .clinical-table {
+    font-size: 8.5pt !important;
+    line-height: 1.2 !important;
+  }
+
+  #clinical-record-print-root .clinical-hint {
+    font-size: 7.5pt !important;
+    line-height: 1.15 !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-record-page {
+    font-size: 7.5pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-section-title {
+    font-size: 7.5pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-title-row h2 {
+    font-size: 9pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-label,
+  #clinical-record-print-root.clinical-record-a5 .clinical-subtitle {
+    font-size: 7pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-text,
+  #clinical-record-print-root.clinical-record-a5 .clinical-cell,
+  #clinical-record-print-root.clinical-record-a5 .clinical-table {
+    font-size: 7pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-hint {
+    font-size: 6.5pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-compact-header {
+    font-size: 7pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .clinical-compact-header .font-bold {
+    font-size: 8.5pt !important;
+  }
+
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block table,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block p,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block td,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block th,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-block span,
+  #clinical-record-print-root.clinical-record-a5 .oph-exam-print-header {
+    font-size: 7pt !important;
+  }
+
+  #clinical-record-print-root .clinical-compact-header {
+    font-size: 8.5pt !important;
+    line-height: 1.15 !important;
+  }
+
+  #clinical-record-print-root .clinical-compact-header .font-bold {
+    font-size: 10pt !important;
+  }
+
+  #clinical-record-print-root .oph-exam-print-block,
+  #clinical-record-print-root .oph-exam-print-block table,
+  #clinical-record-print-root .oph-exam-print-block p,
+  #clinical-record-print-root .oph-exam-print-block td,
+  #clinical-record-print-root .oph-exam-print-block th,
+  #clinical-record-print-root .oph-exam-print-block span {
+    font-size: 8pt !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+  }
+
+  #clinical-record-print-root .oph-exam-print-header {
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #clinical-record-print-root .font-semibold,
+  #clinical-record-print-root .font-bold {
+    font-weight: 700 !important;
+  }
+
+  #prescription-print-root,
+  #declaration-print-root,
+  #receipt-print-root {
+    font-size: 11pt !important;
+    line-height: 1.35 !important;
+  }
+
+  #prescription-print-root .text-sm,
+  #declaration-print-root .text-sm,
+  #receipt-print-root .text-sm {
+    font-size: 11pt !important;
+  }
+
+  #prescription-print-root .text-xs,
+  #declaration-print-root .text-xs,
+  #receipt-print-root .text-xs {
+    font-size: 9pt !important;
+  }
+
+  #prescription-print-root .text-base,
+  #declaration-print-root .text-base,
+  #receipt-print-root .text-base {
+    font-size: 12pt !important;
+  }
+
+  body {
+    background: white !important;
+    margin: 0 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  aside,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  #clinical-record-print-root .clinical-record-page:not(.clinical-record-page--active) {
+    display: flex !important;
+  }
+
+  .clinical-record-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  #prescription-print-root,
+  #declaration-print-root,
+  #receipt-print-root,
+  #clinical-record-print-root,
+  #prescription-print-root *,
+  #declaration-print-root *,
+  #receipt-print-root *,
+  #clinical-record-print-root * {
+    overflow: visible !important;
+  }
+
+  .print\:overflow-visible {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  section:has(#clinical-record-print-root) {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .clinical-record-preview-pages {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  #prescription-print-root,
+  #declaration-print-root,
+  #receipt-print-root,
+  #clinical-record-print-root {
+    width: 100% !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 10mm !important;
+  }
+
+  /* Recibo: padding só na via (evita margem dupla root + via). */
+  #receipt-print-root {
+    padding: 0 !important;
+  }
+
+  #clinical-record-print-root {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  #clinical-record-print-root .document-print-header,
+  #clinical-record-print-root .clinical-title-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #receipt-print-root .receipt-via-block {
+    padding: 10mm !important;
+    break-inside: avoid;
+  }
+
+  #receipt-print-root.receipt-two-copies .receipt-via-block {
+    padding: 8mm !important;
+  }
+
+  #receipt-print-root .receipt-via-separator {
+    break-inside: avoid;
+  }
+
+  #clinical-record-print-root .clinical-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #clinical-record-print-root .clinical-table td,
+  #clinical-record-print-root .clinical-table th {
+    padding: 0.4mm 0.6mm !important;
+  }
+
+  #clinical-record-print-root .clinical-cell {
+    min-height: auto;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #clinical-record-print-root .clinical-cell--empty,
+  #clinical-record-print-root .clinical-table td.clinical-table-cell--empty {
+    border-style: solid !important;
+    border-color: rgb(0 0 0 / 0.8) !important;
+    color: inherit !important;
+    font-style: normal !important;
+    background: transparent !important;
+  }
+
+  #clinical-record-print-root .clinical-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #clinical-record-print-root .clinical-footer {
+    margin-top: 3mm !important;
+    padding-top: 2mm !important;
+  }
+
+  /* Mantém grid do DocumentHeader (flex forçado cortava/escondia o logo). */
+  .document-print-header {
+    align-items: start !important;
+    width: 100% !important;
+    visibility: visible !important;
+    break-inside: avoid;
+  }
+
+  .document-print-header .document-print-logo {
+    flex-shrink: 0 !important;
+    max-width: none !important;
+    justify-self: end !important;
+  }
+
+  .document-print-footer {
+    display: block !important;
+    visibility: visible !important;
+  }
+}
+
+.clinical-rendered-html-viewer #clinical-record-print-root .clinical-record-page:not(.clinical-record-page--active),
+.clinical-rendered-html-viewer #clinical-record-print-root .clinical-record-page {
+  display: flex !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+  margin-bottom: 1rem;
+}

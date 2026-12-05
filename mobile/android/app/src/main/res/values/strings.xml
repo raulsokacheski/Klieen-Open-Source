@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KLIEEN</string>
+    <string name="title_activity_main">KLIEEN</string>
+    <string name="package_name">br.com.klieen.app</string>
+    <string name="custom_url_scheme">klieen</string>
+</resources>

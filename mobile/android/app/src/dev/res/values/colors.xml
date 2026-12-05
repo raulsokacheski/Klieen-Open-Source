@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fundo laranja no ícone Dev — distinto do branco da produção -->
+    <color name="ic_launcher_dev_background">#EA580C</color>
+</resources>

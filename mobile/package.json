@@ -1,0 +1,34 @@
+{
+  "name": "klieen-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KLIEEN Capacitor shell (Android) — WebView remoto + push",
+  "scripts": {
+    "sync:local": "node scripts/sync-capacitor-env.mjs local",
+    "sync:dev": "node scripts/sync-capacitor-env.mjs dev",
+    "sync:prod": "node scripts/sync-capacitor-env.mjs prod",
+    "sync:internal": "npm run sync:dev",
+    "cap:sync": "npx cap sync android",
+    "android:local": "npm run sync:local && npx cap sync android && npx cap open android",
+    "android:dev": "npm run sync:dev && npx cap sync android && npx cap open android",
+    "android:prod": "npm run sync:prod && npx cap sync android && npx cap open android",
+    "android:internal": "npm run android:dev",
+    "build:apk:dev": "npm run sync:dev && npx cap sync android && cd android && gradlew.bat assembleDevDebug",
+    "build:apk:prod": "npm run sync:prod && npx cap sync android && cd android && gradlew.bat assembleProdDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.0.2",
+    "@capacitor/browser": "^7.0.5",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/preferences": "^7.0.2",
+    "@capacitor/push-notifications": "^7.0.2",
+    "@capacitor/splash-screen": "^7.0.2",
+    "@capacitor/status-bar": "^7.0.2",
+    "@capawesome/capacitor-android-edge-to-edge-support": "^7.2.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "typescript": "^5.9.2"
+  }
+}

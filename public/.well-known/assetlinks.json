@@ -1,0 +1,34 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.klieen.app.internal",
+      "sha256_cert_fingerprints": [
+        "REPLACE_WITH_DEBUG_KEYSTORE_SHA256",
+        "REPLACE_WITH_RELEASE_KEYSTORE_SHA256"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.klieen.app",
+      "sha256_cert_fingerprints": [
+        "REPLACE_WITH_DEBUG_KEYSTORE_SHA256",
+        "REPLACE_WITH_RELEASE_KEYSTORE_SHA256"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.klieen.app.local",
+      "sha256_cert_fingerprints": [
+        "REPLACE_WITH_DEBUG_KEYSTORE_SHA256"
+      ]
+    }
+  }
+]
