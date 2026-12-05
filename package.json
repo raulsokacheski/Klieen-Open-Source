@@ -1,9 +1,9 @@
 {
   "name": "agenda-front",
-  "version": "1.0.164",
+  "version": "1.0.165",
   "sub_version": "(0.0.0)pre-lancamento",
   "version_type": "pre-lançamento",
-  "version_build_date": "2026-12-05T21:37:09.129Z",
+  "version_build_date": "2026-12-05T22:16:37.511Z",
   "private": true,
   "scripts": {
     "dev": "next dev",
