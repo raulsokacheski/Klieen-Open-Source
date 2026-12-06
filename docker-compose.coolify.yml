@@ -1,5 +1,6 @@
 # Coolify — um Deploy sobe app + klieen-db.
-# Compose Location: /docker-compose.coolify.yml | Base Directory: /
+# Mesmo stack de docker-compose.yaml (o nome que o Coolify acha sozinho).
+# Compose Location: /docker-compose.yaml ou /docker-compose.coolify.yml | Base Directory: /
 # Raw Compose Deployment: DESLIGADO (proxy injeta domínio no app).
 #
 # Magic variables (Coolify gera ao carregar o compose — padrão Chatwoot/sobrinho):

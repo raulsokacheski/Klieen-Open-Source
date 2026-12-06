@@ -1,6 +1,6 @@
 # Deploy no Coolify
 
-Guia para subir a sua instância do Klieen. Compose: `docker-compose.coolify.yml` (`app` + `klieen-db`). Na máquina local, a porta do Postgres vem de `docker-compose.local.yml`.
+Guia para subir a sua instância do Klieen. Compose: `docker-compose.yaml` (o Coolify acha esse nome sozinho; `docker-compose.coolify.yml` é o mesmo stack). Sobe `app` + `klieen-db`. Na máquina local, a porta do Postgres vem de `docker-compose.local.yml`. O pack Dockerfile não lê esse compose: o painel fica sem Postgres e sem as senhas geradas.
 
 **Não** commite `.env`. **Não** aponte o banco para um Postgres de outra pessoa.
 
@@ -15,7 +15,7 @@ Guia para subir a sua instância do Klieen. Compose: `docker-compose.coolify.yml
 | Repositório | este Git |
 | Branch | a branch que você publicou (`main` ou `master`) |
 | Base Directory | `/` |
-| Docker Compose Location | **`/docker-compose.coolify.yml`** |
+| Docker Compose Location | **`/docker-compose.yaml`** (padrão) ou `/docker-compose.coolify.yml` |
 
 - Pack: **Docker Compose** (não “Dockerfile” sozinho; não “Empty”).
 - Raw Compose Deployment **desligado**; Connect To Predefined Network **desligado** (salvo necessidade futura).

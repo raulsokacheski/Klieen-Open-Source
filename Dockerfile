@@ -1,3 +1,7 @@
+# Imagem do app. No Coolify, não use este arquivo como build pack:
+# o pack Dockerfile não cria Postgres nem as variáveis. Use Docker Compose
+# (docker-compose.yaml), que o Coolify lê e preenche sozinho.
+#
 # Coolify / Docker — Next.js + PDF (Puppeteer via pacote sparticuz/chromium)
 # Imagem enxuta: sem apt chromium (~700MB); só deps de produção no runtime.
 #

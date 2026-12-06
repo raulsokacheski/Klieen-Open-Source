@@ -67,10 +67,10 @@ O schema está em `db/migrations/`. O mapa das versões está em [`db/MIGRATIONS
 
 ## Subir no Coolify
 
-O arquivo de deploy é [`docker-compose.coolify.yml`](docker-compose.coolify.yml). O passo a passo está em [`docs/coolify-cutover.md`](docs/coolify-cutover.md). Resumo:
+O arquivo que o Coolify encontra sozinho é [`docker-compose.yaml`](docker-compose.yaml) (o mesmo stack de [`docker-compose.coolify.yml`](docker-compose.coolify.yml)). O passo a passo está em [`docs/coolify-cutover.md`](docs/coolify-cutover.md). Resumo:
 
-1. Crie um recurso **Docker Compose** apontando para este Git, branch que você publicou, arquivo `/docker-compose.coolify.yml`.
-2. Deixe o Coolify gerar `SERVICE_PASSWORD_64_OWNER`, `SERVICE_PASSWORD_64_APP`, `SERVICE_PASSWORD_64_SESSION` e `SERVICE_PASSWORD_64_CRON`.
+1. Crie o recurso como **Docker Compose**, não como Dockerfile. O pack Dockerfile sobe só a imagem e deixa Environment Variables vazio: Postgres, senha e URL não entram. No Compose, o Coolify lê `docker-compose.yaml` e já cria o banco `klieen-db` e as variáveis.
+2. Deixe o Coolify gerar `SERVICE_PASSWORD_64_OWNER`, `SERVICE_PASSWORD_64_APP`, `SERVICE_HEX_32_PROFILE`, `SERVICE_PASSWORD_64_SESSION` e `SERVICE_PASSWORD_64_CRON`. O compose monta `DATABASE_URL` e `DATABASE_ADMIN_URL` com essas senhas.
 3. Defina o domínio no serviço `app`, com a porta `:3000` (o proxy fala HTTPS por fora). Não publique domínio no `klieen-db`.
 4. Ligue **Inject Build Args** antes do primeiro build, para `NEXT_PUBLIC_APP_URL` e `NEXT_PUBLIC_SITE_URL` entrarem na imagem.
 5. Faça o deploy. O entrypoint aplica as migrations e sobe o Next.

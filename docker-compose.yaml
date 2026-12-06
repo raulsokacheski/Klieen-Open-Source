@@ -1,0 +1,131 @@
+# Coolify — um Deploy sobe app + klieen-db.
+# Este é o arquivo que o Coolify encontra sozinho (docker-compose.yaml).
+# Compose Location: /docker-compose.yaml | Base Directory: /
+# Pack: Docker Compose. O pack Dockerfile sobe sem Postgres e sem variáveis.
+# Raw Compose Deployment: DESLIGADO (proxy injeta domínio no app).
+#
+# Magic variables (Coolify gera ao carregar o compose — padrão Chatwoot/sobrinho):
+#   SERVICE_FQDN_APP_3000     → rota Traefik porta 3000
+#   SERVICE_URL_APP           → NEXT_PUBLIC_APP_URL / NEXT_PUBLIC_SITE_URL
+#   SERVICE_PASSWORD_64_OWNER → senha Postgres klieen_owner
+#   SERVICE_PASSWORD_64_APP   → senha Postgres klieen_app (+ URLs)
+#   SERVICE_HEX_32_PROFILE    → PROFILE_ENCRYPTION_KEY (64 hex)
+#   SERVICE_PASSWORD_64_SESSION / _CRON → SESSION_SECRET / CRON_SECRET
+#
+# Opcionais com ${VAR:-}: aparecem vazias no painel; preencha só se for testar.
+# NÃO declare SUPABASE_* (Cloud). NÃO publique porta/domínio em klieen-db.
+
+services:
+  klieen-db:
+    # klieen_owner nasce como POSTGRES_USER da imagem (superuser, só no boot).
+    # klieen_app nasce no entrypoint do app: LOGIN, sem superuser e sem BYPASSRLS.
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: klieen_owner
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_OWNER}
+      POSTGRES_DB: klieen
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U klieen_owner -d klieen"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      klieen-db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    environment:
+      # --- Coolify: domínio + porta do container (igual Chatwoot) ---
+      SERVICE_FQDN_APP_3000: ${SERVICE_FQDN_APP_3000}
+      NEXT_PUBLIC_APP_URL: ${SERVICE_URL_APP}
+      NEXT_PUBLIC_SITE_URL: ${SERVICE_URL_APP}
+
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+
+      # --- Postgres (compose monta; Coolify gera as senhas) ---
+      POSTGRES_HOST: klieen-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: klieen
+      POSTGRES_USER_OWNER: klieen_owner
+      POSTGRES_USER_APP: klieen_app
+      SERVICE_PASSWORD_64_OWNER: ${SERVICE_PASSWORD_64_OWNER}
+      SERVICE_PASSWORD_64_APP: ${SERVICE_PASSWORD_64_APP}
+      DATABASE_URL: postgresql://klieen_app:${SERVICE_PASSWORD_64_APP}@klieen-db:5432/klieen
+      DATABASE_ADMIN_URL: postgresql://klieen_owner:${SERVICE_PASSWORD_64_OWNER}@klieen-db:5432/klieen
+      KLIEEN_DATA_DIR: /app/data
+
+      # --- Segredos gerados pelo Coolify ---
+      # SERVICE_HEX_32_* → bin2hex(32 bytes) = 64 hex (AES clínico)
+      PROFILE_ENCRYPTION_KEY: ${SERVICE_HEX_32_PROFILE}
+      SESSION_SECRET: ${SERVICE_PASSWORD_64_SESSION}
+      CRON_SECRET: ${SERVICE_PASSWORD_64_CRON}
+
+      # --- Opcionais: nascem vazias; preencher só se for usar ---
+      ADMIN_SENHA_EXTRA: ${ADMIN_SENHA_EXTRA:-}
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+      ASAAS_API_URL: ${ASAAS_API_URL:-}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
+      ASAAS_CHECKOUT_CALLBACK_BASE_URL: ${ASAAS_CHECKOUT_CALLBACK_BASE_URL:-}
+      EVOLUTION_MANAGED_BASE_URL: ${EVOLUTION_MANAGED_BASE_URL:-}
+      EVOLUTION_MANAGED_GLOBAL_API_KEY: ${EVOLUTION_MANAGED_GLOBAL_API_KEY:-}
+      EVOLUTION_OPS_TELEGRAM_BOT_TOKEN: ${EVOLUTION_OPS_TELEGRAM_BOT_TOKEN:-}
+      EVOLUTION_OPS_TELEGRAM_CHAT_ID: ${EVOLUTION_OPS_TELEGRAM_CHAT_ID:-}
+      EVOLUTION_OPS_DISCORD_WEBHOOK_URL: ${EVOLUTION_OPS_DISCORD_WEBHOOK_URL:-}
+      N8N_BOOKING_WEBHOOK_URL: ${N8N_BOOKING_WEBHOOK_URL:-}
+      N8N_BOOKING_WEBHOOK_HEADER_NAME: ${N8N_BOOKING_WEBHOOK_HEADER_NAME:-}
+      N8N_BOOKING_WEBHOOK_HEADER_VALUE: ${N8N_BOOKING_WEBHOOK_HEADER_VALUE:-}
+      NEXT_PUBLIC_CHATWOOT_BASE_URL: ${NEXT_PUBLIC_CHATWOOT_BASE_URL:-}
+      NEXT_PUBLIC_CHATWOOT_TOKEN_PUBLIC: ${NEXT_PUBLIC_CHATWOOT_TOKEN_PUBLIC:-}
+      NEXT_PUBLIC_CHATWOOT_TOKEN_DASHBOARD: ${NEXT_PUBLIC_CHATWOOT_TOKEN_DASHBOARD:-}
+      NEXT_PUBLIC_CHATWOOT_ALLOW_LOCALHOST: ${NEXT_PUBLIC_CHATWOOT_ALLOW_LOCALHOST:-false}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+      # SMTP Hostinger (auth: cadastro / convite / reset) — sem valor = e-mail desligado
+      KLIEEN_EMAIL_MODE: ${KLIEEN_EMAIL_MODE:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    command: ["sh", "/app/scripts/docker-entrypoint.sh"]
+    volumes:
+      - klieen_data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+
+volumes:
+  pgdata:
+  klieen_data:
