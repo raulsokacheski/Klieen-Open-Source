@@ -2317,11 +2317,6 @@ export function BookingForm({
               <CalendarDays className="w-4 h-4 text-primary" />
               {lockedPreferredDate ? 'Data do agendamento' : 'Escolha uma data'}
             </p>
-            {lockedPreferredDate ? (
-              <p className="mb-4 text-xs leading-relaxed text-on-surface-variant">
-                Esta data foi definida no link de campanha e não pode ser alterada.
-              </p>
-            ) : null}
 
             <WeekPicker
               selectedDate={selectedDate}
