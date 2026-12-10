@@ -10,14 +10,17 @@ import {
 import type { PublicScheduleShareContext } from '@/lib/booking/public-schedule-share'
 import { formatCampaignDateOptionLabel } from '@/lib/booking/selectable-booking-days'
 import { PublicMediaImage } from '@/components/booking/PublicMediaImage'
-import { ServicePriceHighlight } from '@/components/booking/ServicePriceHighlight'
+import {
+  resolveServicePriceDisplay,
+  type ServicePriceDisplay,
+} from '@/lib/booking/service-price-display'
 
 type Props = {
   slug: string
   share: PublicScheduleShareContext
 }
 
-function AvatarFallback({ label }: { label: string }) {
+function AvatarFallback({ label, large = false }: { label: string; large?: boolean }) {
   const initials = label
     .split(/\s+/)
     .filter(Boolean)
@@ -27,7 +30,7 @@ function AvatarFallback({ label }: { label: string }) {
     .toUpperCase()
 
   return (
-    <span className="text-base font-extrabold text-white sm:text-lg">
+    <span className={large ? 'text-2xl font-extrabold text-white sm:text-3xl' : 'text-base font-extrabold text-white sm:text-lg'}>
       {initials || '?'}
     </span>
   )
@@ -40,6 +43,7 @@ function ShareAvatar({
   layout = 'square',
   fit = 'contain',
   priority = false,
+  size = 'compact',
 }: {
   src: string | null | undefined
   alt: string
@@ -47,26 +51,33 @@ function ShareAvatar({
   layout?: 'square' | 'horizontal'
   fit?: 'contain' | 'cover'
   priority?: boolean
+  size?: 'compact' | 'campaign'
 }) {
   const isHorizontal = layout === 'horizontal'
+  const campaign = size === 'campaign'
+  const frame = campaign
+    ? isHorizontal
+      ? 'h-16 w-[9.5rem] bg-white px-3 sm:h-[4.5rem] sm:w-44'
+      : 'h-24 w-24 bg-white/10 ring-2 ring-white/30 sm:h-28 sm:w-28'
+    : src
+      ? isHorizontal
+        ? 'h-12 max-w-[min(14.5rem,52vw)] bg-white px-3 py-1.5 sm:h-14 sm:max-w-[min(16.5rem,48vw)]'
+        : 'h-14 w-14 bg-white p-1.5 sm:h-16 sm:w-16'
+      : 'h-14 w-14 bg-white/10 sm:h-16 sm:w-16'
 
   return (
     <div
       className={[
         'relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white/25 shadow-lg',
-        src
-          ? isHorizontal
-            ? 'h-12 max-w-[min(14.5rem,52vw)] bg-white px-3 py-1.5 sm:h-14 sm:max-w-[min(16.5rem,48vw)]'
-            : 'h-14 w-14 bg-white p-1.5 sm:h-16 sm:w-16'
-          : 'h-14 w-14 bg-white/10 sm:h-16 sm:w-16',
+        frame,
       ].join(' ')}
     >
       {src ? (
         <PublicMediaImage
           src={src}
           alt={alt}
-          width={isHorizontal ? 220 : 64}
-          height={isHorizontal ? 56 : 64}
+          width={isHorizontal ? 256 : campaign ? 224 : 64}
+          height={isHorizontal ? 112 : campaign ? 224 : 64}
           className={
             fit === 'cover' && !isHorizontal
               ? 'h-full w-full object-cover'
@@ -75,7 +86,7 @@ function ShareAvatar({
           priority={priority}
         />
       ) : (
-        <AvatarFallback label={fallbackLabel} />
+        <AvatarFallback label={fallbackLabel} large={campaign} />
       )}
     </div>
   )
@@ -96,6 +107,51 @@ function DetailChip({
   )
 }
 
+function sameVisibleName(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR')
+}
+
+function CampaignPriceCard({
+  price,
+  className,
+}: {
+  price: Extract<ServicePriceDisplay, { visible: true }>
+  className: string
+}) {
+  return (
+    <div className={className}>
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#003d4f]/70">
+        {price.lead ?? 'Valor'}
+      </p>
+      <p className="mt-1 text-2xl font-black tabular-nums leading-none tracking-tight text-[#003d4f]">
+        {price.amount}
+      </p>
+    </div>
+  )
+}
+
+function CampaignFact({
+  icon: Icon,
+  label,
+  children,
+  className = '',
+}: {
+  icon: typeof MapPin
+  label: string
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`flex min-w-0 gap-3 rounded-2xl bg-white/10 px-3.5 py-3 ring-1 ring-white/15 ${className}`}>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-white/70" aria-hidden />
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">{label}</p>
+        <div className="mt-1 text-sm font-semibold leading-snug text-white">{children}</div>
+      </div>
+    </div>
+  )
+}
+
 export function PublicScheduleShareHero({ slug, share }: Props) {
   const {
     businessName,
@@ -105,7 +161,6 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
     location,
     service,
     preferredDate,
-    lockPreferredDate,
     showServicePrice,
     isCampaignLink,
   } = share
@@ -120,6 +175,13 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
     location?.address_city && location?.address_state
       ? `${location.address_city} — ${location.address_state}`
       : location?.address_city ?? location?.address_state ?? null
+  const locationAddress = location?.address_line?.trim() || null
+  const campaignPrice = resolveServicePriceDisplay({
+    priceCents: service?.priceCents,
+    isCampaignOnly: service?.isCampaignOnly,
+    showPrice: showServicePrice,
+  })
+  const showBusinessName = !professional || !sameVisibleName(professional.name, businessName)
 
   return (
     <div
@@ -150,76 +212,70 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
 
         <div className="pb-5 pt-1 sm:pb-6">
           {isCampaignLink && (professional || service || location || preferredDate) ? (
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
-              <ShareAvatar
-                src={heroImage}
-                alt={heroTitle}
-                fallbackLabel={heroFallback}
-                layout={heroLayout}
-                fit={heroFit}
-                priority
-              />
-
-              <div className="min-w-0 flex-1">
-                {professional ? (
-                  <>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">
-                      Agendar com
+            <div className="pb-1">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="flex min-w-0 items-center gap-4">
+                  <ShareAvatar
+                    src={heroImage}
+                    alt={heroTitle}
+                    fallbackLabel={heroFallback}
+                    layout={heroLayout}
+                    fit={heroFit}
+                    priority
+                    size="campaign"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                      {professional ? 'Agendar com' : 'Agendamento'}
                     </p>
-                    <h1 className="mt-0.5 text-xl font-black leading-tight tracking-tight text-white sm:text-2xl">
-                      {professional.name}
-                    </h1>
-                    {professional.specialty ? (
-                      <p className="mt-1 text-sm font-medium text-white/65">
-                        {professional.specialty}
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <h1 className="text-xl font-black leading-tight tracking-tight text-white sm:text-2xl">
+                    <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
                       {heroTitle}
                     </h1>
-                    <p className="mt-1 text-sm font-medium text-white/65">{businessName}</p>
-                  </>
-                )}
-
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {location ? (
-                    <DetailChip icon={MapPin}>
-                      {locationCity ? `${location.name} · ${locationCity}` : location.name}
-                    </DetailChip>
-                  ) : null}
-                  {service ? <DetailChip icon={BriefcaseBusiness}>{service.name}</DetailChip> : null}
-                  {service && !service.isCampaignOnly ? (
-                    <ServicePriceHighlight
-                      variant="hero"
-                      priceCents={service.priceCents}
-                      isCampaignOnly={false}
-                      showPrice={showServicePrice}
-                    />
-                  ) : null}
-                  {preferredDate ? (
-                    <DetailChip icon={CalendarDays}>
-                      {lockPreferredDate ? 'Data fixa: ' : ''}
-                      {formatCampaignDateOptionLabel(preferredDate)}
-                    </DetailChip>
-                  ) : null}
+                    {professional?.specialty ? (
+                      <p className="mt-1.5 text-sm leading-snug text-white/75">{professional.specialty}</p>
+                    ) : null}
+                    {showBusinessName ? (
+                      <p className="mt-1 text-xs font-medium text-white/50">{businessName}</p>
+                    ) : null}
+                  </div>
                 </div>
-
-                {service?.isCampaignOnly ? (
-                  <ServicePriceHighlight
-                    variant="hero"
-                    priceCents={service.priceCents}
-                    isCampaignOnly
-                    showPrice={showServicePrice}
+                {campaignPrice.visible ? (
+                  <CampaignPriceCard
+                    price={campaignPrice}
+                    className="hidden shrink-0 rounded-2xl bg-white px-5 py-3.5 text-right shadow-sm md:block"
                   />
                 ) : null}
+              </div>
 
-                {professional ? (
-                  <p className="mt-3 text-xs font-medium text-white/45">{businessName}</p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {location ? (
+                  <CampaignFact icon={MapPin} label="Onde" className="sm:col-span-2">
+                    <p>{location.name}</p>
+                    {locationAddress || locationCity ? (
+                      <p className="mt-0.5 font-medium text-white/75">
+                        {locationAddress ?? locationCity}
+                      </p>
+                    ) : null}
+                  </CampaignFact>
+                ) : null}
+                {service ? (
+                  <CampaignFact icon={BriefcaseBusiness} label="Serviço">
+                    {service.name}
+                  </CampaignFact>
+                ) : null}
+                {preferredDate ? (
+                  <CampaignFact icon={CalendarDays} label="Data">
+                    {formatCampaignDateOptionLabel(preferredDate)}
+                  </CampaignFact>
                 ) : null}
               </div>
+
+              {campaignPrice.visible ? (
+                <CampaignPriceCard
+                  price={campaignPrice}
+                  className="mt-2 rounded-2xl bg-white px-4 py-3 md:hidden"
+                />
+              ) : null}
             </div>
           ) : (
             <div className="flex items-center gap-3 sm:gap-4">

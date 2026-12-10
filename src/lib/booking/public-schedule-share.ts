@@ -22,6 +22,8 @@ export type PublicScheduleShareProfessional = PublicScheduleShareEntity & {
 export type PublicScheduleShareLocation = PublicScheduleShareEntity & {
   address_city: string | null
   address_state: string | null
+  /** Logradouro, bairro e cidade, sem CEP. Ausente no preview de compartilhamento. */
+  address_line?: string | null
 }
 
 export type PublicScheduleShareService = PublicScheduleShareEntity & {
@@ -90,7 +92,17 @@ export function buildPublicScheduleShareContext(input: {
       ? input.professionals.find((p) => p.id === prefill.professionalId) ?? null
       : null,
     location: prefill.locationId
-      ? input.locations.find((l) => l.id === prefill.locationId) ?? null
+      ? (() => {
+          const matched = input.locations.find((l) => l.id === prefill.locationId)
+          if (!matched) return null
+          return {
+            id: matched.id,
+            name: matched.name,
+            address_city: matched.address_city,
+            address_state: matched.address_state,
+            address_line: matched.address_line ?? null,
+          }
+        })()
       : null,
     service: matchedService
       ? {

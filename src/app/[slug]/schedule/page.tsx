@@ -36,6 +36,29 @@ import { ChevronLeft, Sparkles, AlertTriangle, ArrowRight } from 'lucide-react'
 import { KlieenCompanyFooter } from '@/components/legal/KlieenCompanyFooter'
 import { getAvailableSlots } from '@/lib/actions/booking-request'
 import { buildWhatsAppMeUrl } from '@/lib/phone/normalize-brazil-phone'
+import { getLocationAddressParts } from '../agenda/lib'
+
+/** Endereço legível no cabeçalho do link, sem CEP. */
+function formatCampaignAddressLine(location: {
+  address_street?: string | null
+  address_number?: string | null
+  address_complement?: string | null
+  address_district?: string | null
+  address_zip?: string | null
+  address_city?: string | null
+  address_state?: string | null
+}): string | null {
+  const parts = getLocationAddressParts({
+    address_street: location.address_street ?? null,
+    address_number: location.address_number ?? null,
+    address_complement: location.address_complement ?? null,
+    address_district: location.address_district ?? null,
+    address_zip: location.address_zip ?? null,
+    address_city: location.address_city ?? null,
+    address_state: location.address_state ?? null,
+  }).filter((part) => !part.startsWith('CEP '))
+  return parts.length > 0 ? parts.join(' · ') : null
+}
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -355,6 +378,7 @@ export default async function SchedulePage({ params, searchParams }: Props) {
       name: l.name,
       address_city: l.address_city,
       address_state: l.address_state,
+      address_line: formatCampaignAddressLine(l),
     })),
     services: (services ?? []).map((s) => ({
       id: s.id,
