@@ -99,5 +99,6 @@ export function resolvePublicSchedulePrefillTokens(
       : null,
     preferredDate: raw.preferredDate ?? null,
     lockPreferredDate: raw.lockPreferredDate ?? null,
+    showServicePrice: raw.showServicePrice ?? null,
   }
 }

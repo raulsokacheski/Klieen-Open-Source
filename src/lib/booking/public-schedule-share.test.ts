@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { formatServicePriceCents } from '@/lib/booking/service-price-display'
 import {
   buildPublicScheduleShareContext,
   formatPublicScheduleShareDescription,
@@ -68,5 +69,32 @@ describe('public schedule share preview', () => {
     })
     assert.equal(ctx.businessAvatarLayout, 'horizontal')
     assert.equal(ctx.businessAvatarUrl, 'https://cdn.example/logo.png')
+  })
+
+  it('inclui por apenas na descrição quando o serviço de campanha tem preço', () => {
+    const ctx = buildPublicScheduleShareContext({
+      business: { name: 'Clínica Visão', avatar_url: null },
+      schedulePrefill: { serviceId: 's1' },
+      professionals: [],
+      locations: [],
+      services: [{ id: 's1', name: 'Exame Vista', price_cents: 8000, is_campaign_only: true }],
+    })
+    const description = formatPublicScheduleShareDescription(ctx)
+    assert.ok(description.includes('Exame Vista'))
+    assert.ok(description.includes(`Por apenas ${formatServicePriceCents(8000)}`))
+  })
+
+  it('omite o preço da descrição quando o link pede preco=0', () => {
+    const ctx = buildPublicScheduleShareContext({
+      business: { name: 'Clínica Visão', avatar_url: null },
+      schedulePrefill: { serviceId: 's1', showServicePrice: false },
+      professionals: [],
+      locations: [],
+      services: [{ id: 's1', name: 'Exame Vista', price_cents: 8000, is_campaign_only: true }],
+    })
+    const description = formatPublicScheduleShareDescription(ctx)
+    assert.equal(ctx.showServicePrice, false)
+    assert.doesNotMatch(description, /Por apenas/)
+    assert.doesNotMatch(description, /R\$/)
   })
 })

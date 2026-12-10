@@ -188,6 +188,8 @@ import {
   type ProfessionalServiceLinkRow,
 } from '@/lib/booking/effective-services'
 import { getServiceLocationIds } from '@/lib/booking/service-location-scope'
+import { ServicePriceHighlight } from '@/components/booking/ServicePriceHighlight'
+import { formatServicePricePhrase, resolveServicePriceDisplay } from '@/lib/booking/service-price-display'
 
 export interface BusinessService {
   id: string
@@ -286,6 +288,8 @@ interface BookingFormProps {
   initialAvailableSlots?: string[]
   /** Quando true, o resumo compacto no formulário fica oculto (hero da página já mostra os detalhes). */
   hidePrefillSummary?: boolean
+  /** `false` quando o link traz `preco=0`. Padrão: mostrar se o serviço tiver preço. */
+  showServicePrice?: boolean
 }
 
 /** Referências estáveis — evita recriar [] / {} a cada render (quebrava deps de useEffect). */
@@ -344,12 +348,14 @@ function CampaignPrefillSummary({
   service,
   businessAvatarUrl,
   businessName,
+  showServicePrice = true,
 }: {
   professional: BusinessProfessional | null
   location: BusinessLocation | null
   service: BusinessService | null
   businessAvatarUrl?: string | null
   businessName?: string
+  showServicePrice?: boolean
 }) {
   const [expanded, setExpanded] = useState(false)
 
@@ -357,6 +363,13 @@ function CampaignPrefillSummary({
 
   const addressLine = location ? getLocationAddressParts(location).join(', ') : ''
   const cityLabel = location ? getLocationCityLabel(location) : null
+  const servicePricePhrase = formatServicePricePhrase(
+    resolveServicePriceDisplay({
+      priceCents: service?.price_cents,
+      isCampaignOnly: service?.is_campaign_only,
+      showPrice: showServicePrice,
+    }),
+  )
 
   return (
     <div className="mb-4 sm:mb-5" aria-label="Resumo do agendamento selecionado">
@@ -409,6 +422,9 @@ function CampaignPrefillSummary({
                   </p>
                 ) : null}
               </div>
+            ) : null}
+            {servicePricePhrase ? (
+              <p className="mt-1 text-xs font-bold text-primary">{servicePricePhrase}</p>
             ) : null}
           </div>
 
@@ -516,14 +532,12 @@ function CampaignPrefillSummary({
                     <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
                     {service.duration_min} min
                   </span>
-                  {service.price_cents !== null ? (
+                  {servicePricePhrase ? (
                     <>
                       <span className="text-outline" aria-hidden>
                         ·
                       </span>
-                      <span className="font-semibold text-on-surface">
-                        {formatPrice(service.price_cents)}
-                      </span>
+                      <span className="font-semibold text-primary">{servicePricePhrase}</span>
                     </>
                   ) : null}
                 </p>
@@ -1151,6 +1165,7 @@ export function BookingForm({
   lockPreferredDate = false,
   initialAvailableSlots,
   hidePrefillSummary = false,
+  showServicePrice = true,
 }: BookingFormProps) {
   const hasInitialPrefill = !!(initialProfessionalId || initialLocationId || initialServiceId)
   const prefillActive = hasInitialPrefill
@@ -1907,6 +1922,7 @@ export function BookingForm({
             service={effectiveService}
             businessAvatarUrl={businessAvatarUrl}
             businessName={businessName}
+            showServicePrice={showServicePrice}
           />
         ) : null}
 
@@ -2391,10 +2407,23 @@ export function BookingForm({
                         Serviço
                       </p>
                       <p className="text-sm font-semibold leading-snug text-on-surface">{selectedService.name}</p>
+                      <ServicePriceHighlight
+                        variant="inline"
+                        priceCents={selectedService.price_cents}
+                        isCampaignOnly={selectedService.is_campaign_only}
+                        showPrice={showServicePrice}
+                      />
                     </div>
                   </div>
                 )}
               </div>
+
+              <ServicePriceHighlight
+                variant="banner"
+                priceCents={selectedService?.price_cents}
+                isCampaignOnly={selectedService?.is_campaign_only}
+                showPrice={showServicePrice}
+              />
 
               <div className="grid min-w-0 grid-cols-2 divide-x divide-outline-variant/25 border-t border-outline-variant/30 bg-primary/[0.06]">
                 <div className="flex min-w-0 items-start gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-4 sm:py-3">

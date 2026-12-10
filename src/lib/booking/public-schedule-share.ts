@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
 import { formatCampaignDateOptionLabel } from '@/lib/booking/selectable-booking-days'
+import {
+  formatServicePricePhrase,
+  resolveServicePriceDisplay,
+} from '@/lib/booking/service-price-display'
 import type { ValidatedSchedulePrefill } from '@/lib/booking/validate-schedule-prefill'
 import { getMetadataBase } from '@/lib/site-url'
 import type { LandingLogoLayout } from '@/lib/landing-types'
@@ -20,15 +24,22 @@ export type PublicScheduleShareLocation = PublicScheduleShareEntity & {
   address_state: string | null
 }
 
+export type PublicScheduleShareService = PublicScheduleShareEntity & {
+  priceCents: number | null
+  isCampaignOnly: boolean
+}
+
 export type PublicScheduleShareContext = {
   businessName: string
   businessAvatarUrl: string | null
   businessAvatarLayout: LandingLogoLayout
   professional: PublicScheduleShareProfessional | null
   location: PublicScheduleShareLocation | null
-  service: PublicScheduleShareEntity | null
+  service: PublicScheduleShareService | null
   preferredDate: string | null
   lockPreferredDate: boolean
+  /** `false` quando o link traz `preco=0`. */
+  showServicePrice: boolean
   isCampaignLink: boolean
 }
 
@@ -59,9 +70,17 @@ export function buildPublicScheduleShareContext(input: {
   schedulePrefill: ValidatedSchedulePrefill
   professionals: PublicScheduleShareProfessional[]
   locations: PublicScheduleShareLocation[]
-  services: PublicScheduleShareEntity[]
+  services: Array<
+    PublicScheduleShareEntity & {
+      price_cents?: number | null
+      is_campaign_only?: boolean
+    }
+  >
 }): PublicScheduleShareContext {
   const { schedulePrefill: prefill } = input
+  const matchedService = prefill.serviceId
+    ? input.services.find((s) => s.id === prefill.serviceId) ?? null
+    : null
 
   return {
     businessName: input.business.name,
@@ -73,11 +92,17 @@ export function buildPublicScheduleShareContext(input: {
     location: prefill.locationId
       ? input.locations.find((l) => l.id === prefill.locationId) ?? null
       : null,
-    service: prefill.serviceId
-      ? input.services.find((s) => s.id === prefill.serviceId) ?? null
+    service: matchedService
+      ? {
+          id: matchedService.id,
+          name: matchedService.name,
+          priceCents: matchedService.price_cents ?? null,
+          isCampaignOnly: matchedService.is_campaign_only === true,
+        }
       : null,
     preferredDate: prefill.preferredDate ?? null,
     lockPreferredDate: prefill.lockPreferredDate ?? false,
+    showServicePrice: prefill.showServicePrice !== false,
     isCampaignLink: isPublicScheduleCampaignLink(prefill),
   }
 }
@@ -90,6 +115,16 @@ export function formatPublicScheduleShareDescription(ctx: PublicScheduleShareCon
   }
   if (ctx.service?.name) {
     parts.push(ctx.service.name)
+  }
+  if (ctx.service && ctx.showServicePrice) {
+    const phrase = formatServicePricePhrase(
+      resolveServicePriceDisplay({
+        priceCents: ctx.service.priceCents,
+        isCampaignOnly: ctx.service.isCampaignOnly,
+        showPrice: true,
+      }),
+    )
+    if (phrase) parts.push(phrase)
   }
   if (ctx.location?.name) {
     const city =

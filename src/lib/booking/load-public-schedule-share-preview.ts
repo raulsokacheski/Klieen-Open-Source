@@ -42,7 +42,7 @@ export async function loadPublicScheduleSharePreview(
       onlyPublicBookableServices(
         supabase
           .from('business_services')
-          .select('id, name, location_id')
+          .select('id, name, location_id, price_cents, is_campaign_only')
           .eq('business_id', business.id),
       ),
     ])
@@ -86,6 +86,7 @@ export async function loadPublicScheduleSharePreview(
     ...(resolved.serviceId ? { serviceId: resolved.serviceId } : {}),
     ...(resolved.preferredDate ? { preferredDate: resolved.preferredDate } : {}),
     ...(resolved.lockPreferredDate ? { lockPreferredDate: true } : {}),
+    ...(resolved.showServicePrice === false ? { showServicePrice: false } : {}),
   }
 
   return buildPublicScheduleShareContext({
@@ -102,6 +103,11 @@ export async function loadPublicScheduleSharePreview(
       address_city: l.address_city,
       address_state: l.address_state,
     })),
-    services: services.map((s) => ({ id: s.id, name: s.name })),
+    services: services.map((s) => ({
+      id: s.id,
+      name: s.name,
+      price_cents: s.price_cents ?? null,
+      is_campaign_only: s.is_campaign_only === true,
+    })),
   })
 }

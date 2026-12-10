@@ -5,7 +5,7 @@ import {
   resolvePublicSchedulePrefillTokens,
   slugifyScheduleToken,
 } from '@/lib/booking/public-schedule-slug'
-import { buildPublicSchedulePath } from '@/lib/booking/public-schedule-url'
+import { buildPublicSchedulePath, parsePublicScheduleSearchParams } from '@/lib/booking/public-schedule-url'
 
 describe('public schedule friendly slugs', () => {
   it('slugifyScheduleToken normaliza acentos e espaços', () => {
@@ -41,6 +41,7 @@ describe('public schedule friendly slugs', () => {
       serviceId: 's1',
       preferredDate: '2026-06-23',
       lockPreferredDate: null,
+      showServicePrice: null,
     })
   })
 
@@ -76,6 +77,28 @@ describe('public schedule friendly slugs', () => {
     })
 
     assert.equal(path, '/minha-clinica/schedule?profissional=p1&data=2026-06-23&data_fixa=1')
+  })
+
+  it('omite preco na URL quando o valor deve aparecer', () => {
+    const path = buildPublicSchedulePath('minha-clinica', {
+      serviceId: 's1',
+      showServicePrice: true,
+    })
+    assert.equal(path, '/minha-clinica/schedule?servico=s1')
+  })
+
+  it('grava preco=0 quando o link esconde o valor', () => {
+    const path = buildPublicSchedulePath('minha-clinica', {
+      serviceId: 's1',
+      showServicePrice: false,
+    })
+    assert.equal(path, '/minha-clinica/schedule?servico=s1&preco=0')
+  })
+
+  it('lê preco=0 da query', () => {
+    const parsed = parsePublicScheduleSearchParams({ servico: 'exame', preco: '0' })
+    assert.equal(parsed.serviceId, 'exame')
+    assert.equal(parsed.showServicePrice, false)
   })
 
   it('slug de serviço de campanha deve usar o mesmo registry da página pública (homônimos)', () => {

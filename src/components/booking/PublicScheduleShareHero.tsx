@@ -10,6 +10,7 @@ import {
 import type { PublicScheduleShareContext } from '@/lib/booking/public-schedule-share'
 import { formatCampaignDateOptionLabel } from '@/lib/booking/selectable-booking-days'
 import { PublicMediaImage } from '@/components/booking/PublicMediaImage'
+import { ServicePriceHighlight } from '@/components/booking/ServicePriceHighlight'
 
 type Props = {
   slug: string
@@ -105,6 +106,7 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
     service,
     preferredDate,
     lockPreferredDate,
+    showServicePrice,
     isCampaignLink,
   } = share
 
@@ -189,6 +191,14 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
                     </DetailChip>
                   ) : null}
                   {service ? <DetailChip icon={BriefcaseBusiness}>{service.name}</DetailChip> : null}
+                  {service && !service.isCampaignOnly ? (
+                    <ServicePriceHighlight
+                      variant="hero"
+                      priceCents={service.priceCents}
+                      isCampaignOnly={false}
+                      showPrice={showServicePrice}
+                    />
+                  ) : null}
                   {preferredDate ? (
                     <DetailChip icon={CalendarDays}>
                       {lockPreferredDate ? 'Data fixa: ' : ''}
@@ -196,6 +206,15 @@ export function PublicScheduleShareHero({ slug, share }: Props) {
                     </DetailChip>
                   ) : null}
                 </div>
+
+                {service?.isCampaignOnly ? (
+                  <ServicePriceHighlight
+                    variant="hero"
+                    priceCents={service.priceCents}
+                    isCampaignOnly
+                    showPrice={showServicePrice}
+                  />
+                ) : null}
 
                 {professional ? (
                   <p className="mt-3 text-xs font-medium text-white/45">{businessName}</p>

@@ -12,6 +12,8 @@ export type ValidatedSchedulePrefill = {
   serviceId?: string
   preferredDate?: string
   lockPreferredDate?: boolean
+  /** `false` quando o link traz `preco=0`. Ausente = mostrar se houver preço. */
+  showServicePrice?: boolean
 }
 
 function isCompatible(args: {
@@ -131,5 +133,6 @@ export function validatePublicSchedulePrefill(input: {
     out.preferredDate = input.raw.preferredDate
     if (input.raw.lockPreferredDate) out.lockPreferredDate = true
   }
+  if (input.raw.showServicePrice === false) out.showServicePrice = false
   return out
 }

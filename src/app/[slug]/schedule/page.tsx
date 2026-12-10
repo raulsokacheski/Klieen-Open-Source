@@ -356,7 +356,12 @@ export default async function SchedulePage({ params, searchParams }: Props) {
       address_city: l.address_city,
       address_state: l.address_state,
     })),
-    services: (services ?? []).map((s) => ({ id: s.id, name: s.name })),
+    services: (services ?? []).map((s) => ({
+      id: s.id,
+      name: s.name,
+      price_cents: s.price_cents,
+      is_campaign_only: s.is_campaign_only === true,
+    })),
   })
 
   const showCampaignShareHero =
@@ -437,6 +442,7 @@ export default async function SchedulePage({ params, searchParams }: Props) {
             initialServiceId={schedulePrefill.serviceId}
             initialPreferredDate={schedulePrefill.preferredDate ?? undefined}
             lockPreferredDate={schedulePrefill.lockPreferredDate ?? false}
+            showServicePrice={schedulePrefill.showServicePrice !== false}
             initialAvailableSlots={initialAvailableSlots}
             hidePrefillSummary={showCampaignShareHero}
           />

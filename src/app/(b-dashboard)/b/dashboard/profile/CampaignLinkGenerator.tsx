@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy, Link2 } from 'lucide-react'
 import { SelectableDatesCalendarField } from '@/components/booking/SelectableDatesCalendarField'
 import { buildPublicScheduleUrl } from '@/lib/booking/public-schedule-url'
+import { formatServicePriceCents } from '@/lib/booking/service-price-display'
 import {
   filterCampaignLocations,
   filterCampaignOnlyServices,
@@ -51,6 +52,7 @@ export function CampaignLinkGenerator({
   const [professionalId, setProfessionalId] = useState('')
   const [preferredDate, setPreferredDate] = useState('')
   const [lockPreferredDate, setLockPreferredDate] = useState(false)
+  const [showServicePrice, setShowServicePrice] = useState(true)
   const [copied, setCopied] = useState(false)
 
   const effectiveServiceId = campaignServiceId || serviceId || null
@@ -127,6 +129,20 @@ export function CampaignLinkGenerator({
     }
   }, [preferredDate, lockPreferredDate])
 
+  const selectedServiceOption = useMemo(() => {
+    if (!effectiveServiceId) return null
+    return (
+      matrix.campaignServices.find((s) => s.id === effectiveServiceId) ??
+      matrix.services.find((s) => s.id === effectiveServiceId) ??
+      null
+    )
+  }, [matrix.campaignServices, matrix.services, effectiveServiceId])
+
+  const selectedServiceHasPrice = selectedServiceOption?.price_cents != null
+  const selectedServiceIsCampaign = selectedServiceOption
+    ? matrix.campaignServices.some((s) => s.id === selectedServiceOption.id)
+    : false
+
   const selectionBookable = isCampaignSelectionBookable(matrix, {
     professionalId: effectiveProfessionalId,
     locationId: locationId || null,
@@ -146,11 +162,12 @@ export function CampaignLinkGenerator({
           professionalId: effectiveProfessionalId,
           preferredDate: preferredDate || null,
           lockPreferredDate: preferredDate && lockPreferredDate ? true : null,
+          showServicePrice: selectedServiceHasPrice && !showServicePrice ? false : null,
         },
         scheduleOrigin,
         matrix.slugRegistry,
       ),
-    [slug, scheduleOrigin, locationId, effectiveServiceId, effectiveProfessionalId, preferredDate, lockPreferredDate, matrix.slugRegistry],
+    [slug, scheduleOrigin, locationId, effectiveServiceId, effectiveProfessionalId, preferredDate, lockPreferredDate, showServicePrice, selectedServiceHasPrice, matrix.slugRegistry],
   )
 
   /** Garante URL absoluta na UI (origin vazio no servidor → path relativo). */
@@ -355,6 +372,26 @@ export function CampaignLinkGenerator({
                 </div>
               ) : null}
             </div>
+          ) : null}
+
+          {selectedServiceHasPrice && selectedServiceOption ? (
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-outline-variant/35 bg-surface-container-low px-3 py-2.5">
+              <input
+                type="checkbox"
+                checked={showServicePrice}
+                onChange={(e) => setShowServicePrice(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-outline-variant/60 text-primary focus:ring-primary/40"
+              />
+              <span className="min-w-0 text-xs leading-relaxed text-on-surface">
+                <span className="font-semibold">Mostrar preço no link</span>
+                <span className="mt-0.5 block text-on-surface-variant">
+                  {selectedServiceIsCampaign && (selectedServiceOption.price_cents ?? 0) > 0
+                    ? `Quem abrir vê “Por apenas ${formatServicePriceCents(selectedServiceOption.price_cents ?? 0)}” no topo e no resumo.`
+                    : `Quem abrir vê o valor (${formatServicePriceCents(selectedServiceOption.price_cents ?? 0)}) no topo e no resumo.`}
+                  {' '}Desmarque para este link não informar o preço.
+                </span>
+              </span>
+            </label>
           ) : null}
 
           <div className="space-y-1.5">
